@@ -1,6 +1,6 @@
 'use strict';
 /*
- * Fake OBS, for testing without OBS: `OBSConductor.exe app\src\main.js
+ * Fake OBS, for testing without OBS: `Conductor.exe app\src\main.js
  * --simulate` (or `npm run simulate`). The dock, the playlist engine and
  * the whole app run as in production; scene changes are only logged.
  *
@@ -24,9 +24,9 @@ const SCENES = {
 };
 
 // Media files of the simulated sources: D:/Media/<source>.mov, or real files
-// in OBSCONDUCTOR_SIM_MEDIA (to try the media copy between two simulations).
-const simMediaPath = src => process.env.OBSCONDUCTOR_SIM_MEDIA
-  ? path.join(process.env.OBSCONDUCTOR_SIM_MEDIA, `${src}.mov`) : `D:/Media/${src}.mov`;
+// in CONDUCTOR_SIM_MEDIA (to try the media copy between two simulations).
+const simMediaPath = src => process.env.CONDUCTOR_SIM_MEDIA
+  ? path.join(process.env.CONDUCTOR_SIM_MEDIA, `${src}.mov`) : `D:/Media/${src}.mov`;
 
 // media length by source name (to rebuild scenes read from a collection file)
 const SCENE_MEDIA = Object.fromEntries(Object.values(SCENES).flat().map(([src, d]) => [src, d]));
@@ -225,9 +225,9 @@ const FAKE_NETWORK = {
   networks: ['192.168.1.x'],
   found: [
     { host: '192.168.1.10', name: 'REGIE-MASTER', obs: { port: 4455, version: '5.5.2', auth: true },
-      app: { app: 'obs-conductor', name: 'REGIE-MASTER', role: 'master', version: '1.2.0', obs_port: 4455, dashboard_port: 8090 } },
+      app: { app: 'conductor', name: 'REGIE-MASTER', role: 'master', version: '1.2.0', obs_port: 4455, dashboard_port: 8090 } },
     { host: '192.168.1.24', name: 'CAM-PC-2', obs: { port: 4455, version: '5.5.2', auth: true },
-      app: { app: 'obs-conductor', name: 'CAM-PC-2', role: 'slave', version: '1.2.0', obs_port: 4455, dashboard_port: 8090 } },
+      app: { app: 'conductor', name: 'CAM-PC-2', role: 'slave', version: '1.2.0', obs_port: 4455, dashboard_port: 8090 } },
     { host: '192.168.1.31', name: '', obs: { port: 4455, version: '5.4.2', auth: true }, app: null },
   ],
 };

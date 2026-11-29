@@ -2,7 +2,7 @@
 /*
  * READ-ONLY GUARD of the tally (ABSOLUTE RULE, Noar):
  *
- *   OBS Conductor NEVER sends a command to a switcher. Never a cut, a take,
+ *   Conductor NEVER sends a command to a switcher. Never a cut, a take,
  *   a source change, a preset recall, a setting change. It READS.
  *
  * Allowed (Noar's choice, 2.2): reads, plus what some machines need before

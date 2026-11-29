@@ -7,7 +7,7 @@
  * card) is tried on two ports, many at once (2 to 4 s in all):
  *   4455  OBS's WebSocket server: OBS answers with a "Hello" telling its
  *         version and whether a password is required;
- *   8090  OBS Conductor on that PC: it answers with its name, its role
+ *   8090  Conductor on that PC: it answers with its name, its role
  *         (master / slave) and the port of its OBS - so a master whose OBS
  *         uses another port than 4455 is found too.
  * A master is not found when its firewall blocks those ports, or when it
@@ -69,13 +69,14 @@ function obsHello(host, port, timeoutMs = 1500) {
   });
 }
 
-/** OBS Conductor on that PC: {name, role, version, obs_port, dashboard_port} or null. */
+/** Conductor on that PC: {name, role, version, obs_port, dashboard_port} or null. */
 async function appInfo(host, port, timeoutMs = 1500) {
   try {
     const r = await fetch(`http://${host}:${port}/api/whoami`, { signal: AbortSignal.timeout(timeoutMs) });
     const j = await r.json();
     // 'obs-playlist': the app before it was renamed (1.2.x)
-    return j && (j.app === 'obs-conductor' || j.app === 'obs-playlist') ? j : null;
+    // the app answers "conductor" (2.4.0 and newer), "obs-conductor" / "obs-playlist" before
+    return j && ['conductor', 'obs-conductor', 'obs-playlist'].includes(j.app) ? j : null;
   } catch (_) { return null; }
 }
 
@@ -89,7 +90,7 @@ async function pool(items, size, fn) {
 
 /**
  * Returns {networks, found: [{host, name, obs: {port, version, auth} | null,
- * app: {...} | null}]}, OBS Conductor masters first.
+ * app: {...} | null}]}, Conductor masters first.
  */
 async function scan({ hosts, networks, obsPort = OBS_PORT, appPort = APP_PORT,
                       concurrency = 96, timeoutMs = 700 } = {}) {

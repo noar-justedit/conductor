@@ -1,4 +1,4 @@
-# OBS Conductor
+# Conductor
 
 **Playlist dock for OBS Studio** — put scenes on air one after the other, each
 for its own duration, with the transition of your choice, and drive one or
@@ -35,7 +35,7 @@ Windows · macOS · Linux — free and open source (GPL-3.0).
   Blackmagic ATEM, Roland V-160HD, vMix, TriCaster / Viz Vectar, Barco E2 /
   S3 / EX / Encore 3, Analog Way Aquilon and Ascender, PixelHue Q8 / P10 /
   P20 / P80, Panasonic KAIROS. Found on the network with **Scan**, or chosen
-  in a list. Strictly **read-only**: OBS Conductor never sends a command to
+  in a list. Strictly **read-only**: Conductor never sends a command to
   a switcher (details: [docs/TALLY-DEVICES.md](docs/TALLY-DEVICES.md)).
   The tally is in **beta**: it starts cut, and a **STOP TALLY** button cuts it in
   one click (nothing is sent to any switcher any more).
@@ -58,30 +58,37 @@ server. Closing or reloading the dock never stops playback.
 
 Needs **OBS Studio 28 or newer** (its WebSocket server is built in).
 Download the file for your system from the
-[Releases](https://github.com/noar-justedit/obs-conductor/releases) page.
+[Releases](https://github.com/noar-justedit/conductor/releases) page.
 
 | System | File | |
 |---|---|---|
-| Windows 10 / 11 (64-bit) | `OBSConductor-Setup-X.Y.Z.exe` | Double-click. The installer is not signed: *Windows protected your PC* → *More info* → *Run anyway*. Options: start with Windows, firewall rules for master / slave. |
-| macOS 11 or newer, Apple Silicon (M1 and newer) | `OBSConductor-X.Y.Z-mac.dmg` | Drag *OBS Conductor* to *Applications*, open it. Signed and notarized. It has no window and no Dock icon: its interface is the dock in OBS, plus an icon in the menu bar (state, Quit). Accept the incoming connections if macOS asks (needed for master / slave). |
-| Linux x86_64: Debian, Ubuntu, Pop!_OS, Mint… | `obs-conductor_X.Y.Z_amd64.deb` | `sudo apt install ./obs-conductor_X.Y.Z_amd64.deb`, then *OBS Conductor* in the applications menu. |
-| Linux x86_64: any distribution | `OBSConductor-X.Y.Z-x86_64.AppImage` | `chmod +x` it and run it. |
+| Windows 10 / 11 (64-bit) | `Conductor-Setup-X.Y.Z.exe` | Double-click. The installer is not signed: *Windows protected your PC* → *More info* → *Run anyway*. Options: start with Windows, firewall rules for master / slave. |
+| macOS 11 or newer, Apple Silicon (M1 and newer) | `Conductor-X.Y.Z-mac.dmg` | Drag *Conductor* to *Applications*, open it. Signed and notarized. It has no window and no Dock icon: its interface is the dock in OBS, plus an icon in the menu bar (state, Quit). Accept the incoming connections if macOS asks (needed for master / slave). |
+| Linux x86_64: Debian, Ubuntu, Pop!_OS, Mint… | `conductor_X.Y.Z_amd64.deb` | `sudo apt install ./conductor_X.Y.Z_amd64.deb`, then *Conductor* in the applications menu. |
+| Linux x86_64: any distribution | `Conductor-X.Y.Z-x86_64.AppImage` | `chmod +x` it and run it. |
 
 Then:
 
 1. **Close OBS once** while the app runs: the first time, the app adds the
-   *OBS Conductor* dock to OBS, switches on OBS's WebSocket server and copies
+   *Conductor* dock to OBS, switches on OBS's WebSocket server and copies
    its password (OBS rewrites its settings when it quits, so this is done
    with OBS closed).
-2. Open OBS: **Docks → OBS Conductor**.
+2. Open OBS: **Docks → Conductor**.
 3. Choose **MASTER** or **SLAVE** at the top of the dock. A slave lists the
    masters found on the network: click one, type its password (shown on the
    master in Settings → WebSocket server).
 
+**Coming from OBS Conductor** (the former name of this app, up to 2.3):
+install Conductor over it. Its settings and playlists are taken over at the
+first start, and the dock is added again under its new name the next time OBS
+is closed. Windows: the installer replaces OBS Conductor. macOS: drag the old
+*OBS Conductor* app to the Trash. Linux: the new package replaces the old one.
+Every PC (master and slaves) should run the same version.
+
 Start with the computer: the Windows installer does it (option, for every user
 of the PC). macOS:
-*System Settings → General → Login Items → +* → OBS Conductor. Linux: add
-*OBS Conductor* to your desktop's startup applications.
+*System Settings → General → Login Items → +* → Conductor. Linux: add
+*Conductor* to your desktop's startup applications.
 
 OBS from Flathub is supported on Linux (its settings live in
 `~/.var/app/com.obsproject.Studio`).
@@ -107,8 +114,8 @@ runtime (checked against nodejs.org's fingerprints), runs the tests (when the
 
 | On | Script | Builds |
 |---|---|---|
-| Mac | `build_mac.command` | `OBSConductor-X.Y.Z-mac.dmg` — Apple Silicon app, signed with your *Developer ID Application* certificate and notarized (needs Xcode's command line tools: `xcode-select --install`) |
-| Mac | `build_windows.command` | `OBSConductor-Setup-X.Y.Z.exe` — NSIS installer (`brew install makensis`, offered by the script) |
+| Mac | `build_mac.command` | `Conductor-X.Y.Z-mac.dmg` — Apple Silicon app, signed with your *Developer ID Application* certificate and notarized (needs Xcode's command line tools: `xcode-select --install`) |
+| Mac | `build_windows.command` | `Conductor-Setup-X.Y.Z.exe` — NSIS installer (`brew install makensis`, offered by the script) |
 | Windows | `build_windows.bat` | The same installer, built on a Windows PC (needs NSIS: offered through winget; Node.js is downloaded by the script) |
 | Linux x86_64 | `build_linux.sh` | `.deb` and `.AppImage` |
 
@@ -133,12 +140,13 @@ in `dev-data/` (created from the templates in `config/`, never published).
 
 ## License
 
-OBS Conductor is free software under the **GNU General Public License v3.0
+Conductor is free software under the **GNU General Public License v3.0
 or later** — see [LICENSE](LICENSE). Included third-party works (Node.js,
 the *yaml* library, the Poppins typeface, Lucide icons) and their
 licences: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
-OBS Studio is a trademark of its owners. OBS Conductor is an independent tool,
-not made or endorsed by the OBS Project.
+Conductor was called "OBS Conductor" up to version 2.3. OBS Studio is a
+trademark of its owners. Conductor is an independent tool, not made or
+endorsed by the OBS Project.
 
 Made by **just edit lab**.

@@ -1,8 +1,8 @@
 @echo off
 REM ==========================================================================
-REM OBS Conductor - builds the Windows installer ON WINDOWS. Double-click it.
+REM Conductor - builds the Windows installer ON WINDOWS. Double-click it.
 REM
-REM Result: dist\OBSConductor-Setup-X.Y.Z.exe   (Windows 10 / 11, 64-bit)
+REM Result: dist\Conductor-Setup-X.Y.Z.exe   (Windows 10 / 11, 64-bit)
 REM
 REM Nothing to install beforehand but NSIS (the installer maker): the script
 REM offers to install it with winget when it is missing. The Node.js runtime

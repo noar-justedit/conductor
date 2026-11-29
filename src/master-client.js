@@ -17,7 +17,7 @@ class MasterError extends Error {
 }
 
 const NO_PASSWORD = 'the master\'s OBS has no WebSocket password: set one on the master (OBS: Tools > WebSocket Server Settings), then link it again';
-const OLD_MASTER = 'the master doesn\'t sign its answers: update it to OBS Conductor 2.3.0 or newer';
+const OLD_MASTER = 'the master doesn\'t sign its answers: update it to version 2.3.0 or newer';
 const FORGED = 'an answer did not come from the master (wrong password, or another machine at its address): link the master again';
 
 /** Checks a sealed answer; returns the parsed JSON (or throws MasterError). */

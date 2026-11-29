@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>OBS Conductor</title>
+<title>Conductor</title>
 <!--
-  What OBS opens in the "OBS Conductor" dock (a local file, set by the app
+  What OBS opens in the "Conductor" dock (a local file, set by the app
   the first time it runs, obs-setup.js). The real dock is served by the app at http://localhost:PORT/:
   as soon as the app answers, this page hands over to it. When the app is not
   running, it says so instead of OBS's error page, and keeps checking.
@@ -27,10 +27,10 @@ b{color:#e8eaf0}
 </head>
 <body>
 <div class="box">
-  <div class="logo">obs<span>.</span>conductor</div>
+  <div class="logo">conductor<span>.</span></div>
   <div class="card" id="card" style="display:none">
-    <div class="t">OBS Conductor is not running</div>
-    <p>Start it: <b id="where">Start menu &rsaquo; OBS Conductor</b>.</p>
+    <div class="t">Conductor is not running</div>
+    <p>Start it: <b id="where">Start menu &rsaquo; Conductor</b>.</p>
     <div class="foot"><span class="spin"></span>Waiting...</div>
   </div>
 </div>
@@ -39,8 +39,8 @@ const port = parseInt(new URLSearchParams(location.search).get('port'), 10) || 8
 const base = 'http://localhost:' + port;
 // where to start the app from, worded for this system
 const pf = navigator.platform || '';
-document.getElementById('where').innerHTML = /Mac/i.test(pf) ? 'Applications &rsaquo; OBS Conductor'
-  : /Win/i.test(pf) ? 'Start menu &rsaquo; OBS Conductor' : 'the applications menu &rsaquo; OBS Conductor';
+document.getElementById('where').innerHTML = /Mac/i.test(pf) ? 'Applications &rsaquo; Conductor'
+  : /Win/i.test(pf) ? 'Start menu &rsaquo; Conductor' : 'the applications menu &rsaquo; Conductor';
 let tries = 0;
 async function check(){
   try {

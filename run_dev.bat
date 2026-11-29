@@ -1,5 +1,5 @@
 @echo off
-REM OBS Conductor - run from the sources on Windows, without building.
+REM Conductor - run from the sources on Windows, without building.
 REM   run_dev.bat              drives the OBS running on this PC
 REM   run_dev.bat --simulate   fake OBS, no OBS needed
 REM Then add http://localhost:8090/ in OBS > Docks > Custom Browser Docks,

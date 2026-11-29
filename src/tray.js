@@ -7,7 +7,7 @@
  * started hidden by the app and stopped with it. It polls GET /api/tray
  * (localhost only) for what to show; "Quit" calls POST /api/app/quit.
  *   Windows  tray.ps1, a PowerShell script (WinForms, built into Windows)
- *   macOS    OBSConductorMenu, a small program built by build_mac.command
+ *   macOS    ConductorMenu, a small program built by build_mac.command
  *            (installer/mac/menubar.m), next to Node.js in the .app
  *   Linux    nothing: the dock in OBS says it all
  *
@@ -26,7 +26,7 @@ class Notes {
   constructor() { this.seq = 0; this.list = []; }
   add(title, text, icon = 'info') {
     // Windows refuses a notification without text
-    if (!text) { text = title; title = 'OBS Conductor'; }
+    if (!text) { text = title; title = 'Conductor'; }
     this.list.push({ seq: ++this.seq, at: Date.now(), title, text, icon });
     if (this.list.length > 20) this.list.shift();
   }
@@ -50,7 +50,7 @@ function command({ platform = process.platform, env = process.env, execPath = pr
       '-IconDir', path.join(__dirname, 'icons'), '-LogFile', logFile]];
   }
   if (platform === 'darwin') {
-    const helper = path.join(path.dirname(execPath), 'OBSConductorMenu');   // Contents/MacOS, next to node
+    const helper = path.join(path.dirname(execPath), 'ConductorMenu');   // Contents/MacOS, next to node
     if (!exists(helper)) return null;
     return [helper, ['--port', String(port), '--parent-pid', String(pid), '--log-file', logFile]];
   }
@@ -64,11 +64,11 @@ class Tray {
   }
 
   start() {
-    if (process.env.OBSCONDUCTOR_NO_TRAY) return;
+    if (process.env.CONDUCTOR_NO_TRAY) return;
     const c = command({ port: this.port, logFile: this.logFile });
     if (!c) {
       // macOS, installed app, but no menu bar program next to Node.js: say so
-      if (process.platform === 'darwin' && process.env.OBSCONDUCTOR_PACKAGED === '1') this.log.warn('No menu bar icon: OBSConductorMenu is missing from the app (see the build: "Menu bar icon")');
+      if (process.platform === 'darwin' && process.env.CONDUCTOR_PACKAGED === '1') this.log.warn('No menu bar icon: ConductorMenu is missing from the app (see the build: "Menu bar icon")');
       return;
     }
     let errText = '';

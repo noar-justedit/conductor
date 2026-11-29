@@ -1,9 +1,9 @@
-; OBS Conductor - Windows installer (NSIS 3), built on a Mac by
+; Conductor - Windows installer (NSIS 3), built on a Mac by
 ; build_windows.command (makensis -DVERSION=... -DSRCDIR=... -DOUTFILE=...).
 ; Replaces the Inno Setup installer of 1.x (Inno Setup only builds on Windows).
 ;
 ; What the installer does, in order:
-;  1. stops a running OBS Conductor, copies the app into Program Files
+;  1. stops a running Conductor, copies the app into Program Files
 ;     (an install made by the 1.x installer is taken over: same folder,
 ;     its uninstall entry is replaced by this one);
 ;  2. options: start with Windows, firewall rules for master / slave;
@@ -15,7 +15,7 @@
 ; Started by a slave's "Update" (/S /UPDATE=1, or the 1.x flags /VERYSILENT
 ; /UPDATE=1): no question, the app starts again by itself.
 ; Uninstalling removes the dock from OBS (OBS closed), the startup entry and
-; the firewall rules. Playlists and settings (%LOCALAPPDATA%\OBSConductor)
+; the firewall rules. Playlists and settings (%LOCALAPPDATA%\Conductor)
 ; are kept.
 ; Unsigned: Windows SmartScreen shows "Windows protected your PC" on first
 ; run. Click "More info" -> "Run anyway".
@@ -35,15 +35,18 @@ ManifestDPIAware true
   !error "SRCDIR missing: build with build_windows.command"
 !endif
 !ifndef OUTFILE
-  !define OUTFILE "OBSConductor-Setup-${VERSION}.exe"
+  !define OUTFILE "Conductor-Setup-${VERSION}.exe"
 !endif
 
-!define APPNAME "OBS Conductor"
-!define EXE "OBSConductor.exe"
-!define VBS "OBSConductor.vbs"
-!define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\OBSConductor"
+!define APPNAME "Conductor"
+!define EXE "Conductor.exe"
+!define VBS "Conductor.vbs"
+!define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Conductor"
 !define INNO_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\{6C4B7C0E-6E8A-4C1E-9C1B-7E8B7E7A9F10}_is1"
 !define RUN_KEY "Software\Microsoft\Windows\CurrentVersion\Run"
+; the app under its former name "OBS Conductor" (2.0 - 2.3): replaced by this one
+!define OLD_UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\OBSConductor"
+!define OLD_NAME "OBS Conductor"
 
 Name "${APPNAME}"
 OutFile "${OUTFILE}"
@@ -82,22 +85,23 @@ VIAddVersionKey /LANG=1033 "LegalCopyright" "GPL-3.0-or-later"
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "French"
 
-LangString SecApp ${LANG_ENGLISH} "OBS Conductor"
-LangString SecApp ${LANG_FRENCH} "OBS Conductor"
-LangString SecStartup ${LANG_ENGLISH} "Start OBS Conductor with Windows"
-LangString SecStartup ${LANG_FRENCH} "Lancer OBS Conductor au démarrage de Windows"
+LangString SecApp ${LANG_ENGLISH} "Conductor"
+LangString SecApp ${LANG_FRENCH} "Conductor"
+LangString SecStartup ${LANG_ENGLISH} "Start Conductor with Windows"
+LangString SecStartup ${LANG_FRENCH} "Lancer Conductor au démarrage de Windows"
 LangString SecFirewall ${LANG_ENGLISH} "Allow the other PCs of the network (master / slave)"
 LangString SecFirewall ${LANG_FRENCH} "Autoriser les autres PC du réseau (maître / esclave)"
-LangString LaunchNow ${LANG_ENGLISH} "Start OBS Conductor now"
-LangString LaunchNow ${LANG_FRENCH} "Lancer OBS Conductor maintenant"
-LangString DoneText ${LANG_ENGLISH} "OBS Conductor is installed.$\r$\n$\r$\nThe dock is added to OBS the first time OBS is closed while the app runs. Then, in OBS: Docks > OBS Conductor."
-LangString DoneText ${LANG_FRENCH} "OBS Conductor est installé.$\r$\n$\r$\nLe dock est ajouté à OBS la première fois qu'OBS est fermé pendant que l'appli tourne. Ensuite, dans OBS : Docks > OBS Conductor."
+LangString LaunchNow ${LANG_ENGLISH} "Start Conductor now"
+LangString LaunchNow ${LANG_FRENCH} "Lancer Conductor maintenant"
+LangString DoneText ${LANG_ENGLISH} "Conductor is installed.$\r$\n$\r$\nThe dock is added to OBS the first time OBS is closed while the app runs. Then, in OBS: Docks > Conductor."
+LangString DoneText ${LANG_FRENCH} "Conductor est installé.$\r$\n$\r$\nLe dock est ajouté à OBS la première fois qu'OBS est fermé pendant que l'appli tourne. Ensuite, dans OBS : Docks > Conductor."
 LangString UninstCloseObs ${LANG_ENGLISH} "Close OBS to remove the dock, then click Retry."
 LangString UninstCloseObs ${LANG_FRENCH} "Fermez OBS pour retirer le dock, puis cliquez sur Réessayer."
-LangString NeedX64 ${LANG_ENGLISH} "OBS Conductor needs 64-bit Windows."
-LangString NeedX64 ${LANG_FRENCH} "OBS Conductor demande Windows 64 bits."
+LangString NeedX64 ${LANG_ENGLISH} "Conductor needs 64-bit Windows."
+LangString NeedX64 ${LANG_FRENCH} "Conductor demande Windows 64 bits."
 
 Var IsUpdate
+Var OldDir      ; the folder of an "OBS Conductor" install, removed once this one is in
 
 ; ---------------------------------------------------------------------------
 
@@ -106,6 +110,8 @@ Function StopApp
   nsExec::Exec '"$SYSDIR\taskkill.exe" /F /IM ${EXE}'
   Pop $0
   nsExec::Exec '"$SYSDIR\taskkill.exe" /F /IM OBSPlaylist.exe'
+  Pop $0
+  nsExec::Exec '"$SYSDIR\taskkill.exe" /F /IM OBSConductor.exe'
   Pop $0
   Sleep 500
 FunctionEnd
@@ -145,17 +151,17 @@ Section "$(SecApp)" SecApp
 
   ; a copy of this installer, for the slaves of this PC (master)
   CreateDirectory "$INSTDIR\update"
-  CopyFiles /SILENT "$EXEPATH" "$INSTDIR\update\OBSConductor-Setup.exe"
+  CopyFiles /SILENT "$EXEPATH" "$INSTDIR\update\Conductor-Setup.exe"
 
   ; Start menu
   RMDir /r "$SMPROGRAMS\${APPNAME}"
   CreateDirectory "$SMPROGRAMS\${APPNAME}"
-  CreateShortCut "$SMPROGRAMS\${APPNAME}\OBS Conductor.lnk" "$SYSDIR\wscript.exe" '"$INSTDIR\${VBS}"' "$INSTDIR\app\src\icons\app.ico"
-  CreateShortCut "$SMPROGRAMS\${APPNAME}\Stop OBS Conductor.lnk" "$SYSDIR\wscript.exe" '"$INSTDIR\${VBS}" /stop' "$INSTDIR\app\src\icons\app.ico"
+  CreateShortCut "$SMPROGRAMS\${APPNAME}\Conductor.lnk" "$SYSDIR\wscript.exe" '"$INSTDIR\${VBS}"' "$INSTDIR\app\src\icons\app.ico"
+  CreateShortCut "$SMPROGRAMS\${APPNAME}\Stop Conductor.lnk" "$SYSDIR\wscript.exe" '"$INSTDIR\${VBS}" /stop' "$INSTDIR\app\src\icons\app.ico"
   CreateShortCut "$SMPROGRAMS\${APPNAME}\Add the dock to OBS.lnk" "$SYSDIR\wscript.exe" '"$INSTDIR\${VBS}" /adddock' "$INSTDIR\app\src\icons\app.ico"
-  CreateShortCut "$SMPROGRAMS\${APPNAME}\OBS Conductor log.lnk" "$SYSDIR\wscript.exe" '"$INSTDIR\${VBS}" /log' "$INSTDIR\app\src\icons\app.ico"
-  CreateShortCut "$SMPROGRAMS\${APPNAME}\OBS Conductor (simulation, no OBS).lnk" "$SYSDIR\wscript.exe" '"$INSTDIR\${VBS}" --simulate' "$INSTDIR\app\src\icons\app.ico"
-  CreateShortCut "$SMPROGRAMS\${APPNAME}\Uninstall OBS Conductor.lnk" "$INSTDIR\uninstall.exe"
+  CreateShortCut "$SMPROGRAMS\${APPNAME}\Conductor log.lnk" "$SYSDIR\wscript.exe" '"$INSTDIR\${VBS}" /log' "$INSTDIR\app\src\icons\app.ico"
+  CreateShortCut "$SMPROGRAMS\${APPNAME}\Conductor (simulation, no OBS).lnk" "$SYSDIR\wscript.exe" '"$INSTDIR\${VBS}" --simulate' "$INSTDIR\app\src\icons\app.ico"
+  CreateShortCut "$SMPROGRAMS\${APPNAME}\Uninstall Conductor.lnk" "$INSTDIR\uninstall.exe"
 
   ; startup entries and firewall rules left under the former names
   nsExec::Exec '"$SYSDIR\schtasks.exe" /Delete /TN "OBS Scheduler" /F'
@@ -167,12 +173,33 @@ Section "$(SecApp)" SecApp
   Pop $0
   nsExec::Exec '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name="OBS Playlist - OBS WebSocket"'
   Pop $0
-  ; options: set again below when chosen
-  DeleteRegValue HKCU "${RUN_KEY}" "OBS Conductor"
-  DeleteRegValue HKLM "${RUN_KEY}" "OBS Conductor"
-  nsExec::Exec '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name="OBS Conductor"'
+  ; the app under its former name "OBS Conductor": its program folder (its
+  ; settings and playlists are copied by the app itself at its first start),
+  ; Start menu, uninstall entry, start with Windows, firewall rules
+  ${If} $OldDir != ""
+    Delete "$OldDir\OBSConductor.exe"
+    Delete "$OldDir\OBSConductor.vbs"
+    Delete "$OldDir\OBSConductor.cmd"
+    Delete "$OldDir\NODE-LICENSE.txt"
+    Delete "$OldDir\uninstall.exe"
+    RMDir /r "$OldDir\app"
+    RMDir /r "$OldDir\update"
+    RMDir "$OldDir"
+  ${EndIf}
+  DeleteRegKey HKLM "${OLD_UNINST_KEY}"
+  RMDir /r "$SMPROGRAMS\${OLD_NAME}"
+  DeleteRegValue HKCU "${RUN_KEY}" "${OLD_NAME}"
+  DeleteRegValue HKLM "${RUN_KEY}" "${OLD_NAME}"
+  nsExec::Exec '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name="${OLD_NAME}"'
   Pop $0
-  nsExec::Exec '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name="OBS Conductor - OBS WebSocket"'
+  nsExec::Exec '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name="${OLD_NAME} - OBS WebSocket"'
+  Pop $0
+  ; options: set again below when chosen
+  DeleteRegValue HKCU "${RUN_KEY}" "Conductor"
+  DeleteRegValue HKLM "${RUN_KEY}" "Conductor"
+  nsExec::Exec '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name="Conductor"'
+  Pop $0
+  nsExec::Exec '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name="Conductor - OBS WebSocket"'
   Pop $0
 
   ; uninstall entry
@@ -180,7 +207,7 @@ Section "$(SecApp)" SecApp
   WriteRegStr HKLM "${UNINST_KEY}" "DisplayName" "${APPNAME}"
   WriteRegStr HKLM "${UNINST_KEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKLM "${UNINST_KEY}" "Publisher" "just edit lab"
-  WriteRegStr HKLM "${UNINST_KEY}" "URLInfoAbout" "https://github.com/noar-justedit/obs-conductor"
+  WriteRegStr HKLM "${UNINST_KEY}" "URLInfoAbout" "https://github.com/noar-justedit/conductor"
   WriteRegStr HKLM "${UNINST_KEY}" "DisplayIcon" "$INSTDIR\app\src\icons\app.ico"
   WriteRegStr HKLM "${UNINST_KEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKLM "${UNINST_KEY}" "UninstallString" '"$INSTDIR\uninstall.exe"'
@@ -198,7 +225,7 @@ SectionEnd
 ; installer runs as administrator: the "current user" was the account that
 ; approved it, not always the one who uses OBS. No admin rights at logon.
 Section "$(SecStartup)" SecStartup
-  WriteRegStr HKLM "${RUN_KEY}" "OBS Conductor" '"$SYSDIR\wscript.exe" "$INSTDIR\${VBS}" /autostart'
+  WriteRegStr HKLM "${RUN_KEY}" "Conductor" '"$SYSDIR\wscript.exe" "$INSTDIR\${VBS}" /autostart'
   WriteRegStr HKLM "${UNINST_KEY}" "OptStartup" "1"
 SectionEnd
 
@@ -206,14 +233,14 @@ SectionEnd
 ; only from the PCs of the same local network (remoteip=localsubnet): a
 ; master's slaves are always there; nothing from further away (review 1.6.0)
 Section "$(SecFirewall)" SecFirewall
-  nsExec::Exec '"$SYSDIR\netsh.exe" advfirewall firewall add rule name="OBS Conductor" dir=in action=allow program="$INSTDIR\${EXE}" protocol=TCP remoteip=localsubnet enable=yes profile=private,domain'
+  nsExec::Exec '"$SYSDIR\netsh.exe" advfirewall firewall add rule name="Conductor" dir=in action=allow program="$INSTDIR\${EXE}" protocol=TCP remoteip=localsubnet enable=yes profile=private,domain'
   Pop $0
   ; OBS's WebSocket: for OBS itself when it is where its installer puts it
   ; (any port set in OBS works); otherwise port 4455, OBS's default (2.3.0)
   ${If} ${FileExists} "$PROGRAMFILES64\obs-studio\bin\64bit\obs64.exe"
-    nsExec::Exec '"$SYSDIR\netsh.exe" advfirewall firewall add rule name="OBS Conductor - OBS WebSocket" dir=in action=allow program="$PROGRAMFILES64\obs-studio\bin\64bit\obs64.exe" protocol=TCP remoteip=localsubnet enable=yes profile=private,domain'
+    nsExec::Exec '"$SYSDIR\netsh.exe" advfirewall firewall add rule name="Conductor - OBS WebSocket" dir=in action=allow program="$PROGRAMFILES64\obs-studio\bin\64bit\obs64.exe" protocol=TCP remoteip=localsubnet enable=yes profile=private,domain'
   ${Else}
-    nsExec::Exec '"$SYSDIR\netsh.exe" advfirewall firewall add rule name="OBS Conductor - OBS WebSocket" dir=in action=allow protocol=TCP localport=4455 remoteip=localsubnet enable=yes profile=private,domain'
+    nsExec::Exec '"$SYSDIR\netsh.exe" advfirewall firewall add rule name="Conductor - OBS WebSocket" dir=in action=allow protocol=TCP localport=4455 remoteip=localsubnet enable=yes profile=private,domain'
   ${EndIf}
   Pop $0
   WriteRegStr HKLM "${UNINST_KEY}" "OptFirewall" "1"
@@ -281,12 +308,27 @@ Function .onInit
   ${If} $1 != ""
     StrCpy $INSTDIR $1
   ${EndIf}
+  ; an "OBS Conductor" install (its former name): replaced, in the new
+  ; default folder; its options are kept. A drive root is never removed.
+  StrCpy $2 "${UNINST_KEY}"
+  ReadRegStr $1 HKLM "${OLD_UNINST_KEY}" "InstallLocation"
+  StrLen $3 $1
+  ${If} $3 > 3
+    StrCpy $OldDir $1
+    ReadRegStr $4 HKLM "${UNINST_KEY}" "InstallLocation"
+    ${If} $4 == ""
+      StrCpy $2 "${OLD_UNINST_KEY}"
+    ${EndIf}
+  ${EndIf}
+  ${If} $OldDir == $INSTDIR
+    StrCpy $OldDir ""
+  ${EndIf}
   ; options chosen at the previous install (kept by an update)
-  ReadRegStr $1 HKLM "${UNINST_KEY}" "OptStartup"
+  ReadRegStr $1 HKLM "$2" "OptStartup"
   ${If} $1 == "0"
     !insertmacro UnselectSection ${SecStartup}
   ${EndIf}
-  ReadRegStr $1 HKLM "${UNINST_KEY}" "OptFirewall"
+  ReadRegStr $1 HKLM "$2" "OptFirewall"
   ${If} $1 == "0"
     !insertmacro UnselectSection ${SecFirewall}
   ${EndIf}
@@ -310,22 +352,22 @@ Section "Uninstall"
   ${AndIfNot} ${Silent}
     MessageBox MB_RETRYCANCEL|MB_ICONINFORMATION "$(UninstCloseObs)" IDRETRY retry
   ${EndIf}
-  DeleteRegValue HKCU "${RUN_KEY}" "OBS Conductor"
-  DeleteRegValue HKLM "${RUN_KEY}" "OBS Conductor"
-  nsExec::Exec '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name="OBS Conductor"'
+  DeleteRegValue HKCU "${RUN_KEY}" "Conductor"
+  DeleteRegValue HKLM "${RUN_KEY}" "Conductor"
+  nsExec::Exec '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name="Conductor"'
   Pop $0
-  nsExec::Exec '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name="OBS Conductor - OBS WebSocket"'
+  nsExec::Exec '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name="Conductor - OBS WebSocket"'
   Pop $0
   RMDir /r "$SMPROGRAMS\${APPNAME}"
   RMDir /r "$INSTDIR\app"
   RMDir /r "$INSTDIR\update"
   Delete "$INSTDIR\${EXE}"
   Delete "$INSTDIR\${VBS}"
-  Delete "$INSTDIR\OBSConductor.cmd"
+  Delete "$INSTDIR\Conductor.cmd"
   Delete "$INSTDIR\NODE-LICENSE.txt"
   Delete "$INSTDIR\uninstall.exe"
   RMDir "$INSTDIR"
   DeleteRegKey HKLM "${UNINST_KEY}"
-  ; Deliberately NOT deleting %LOCALAPPDATA%\OBSConductor - keeps playlists
+  ; Deliberately NOT deleting %LOCALAPPDATA%\Conductor - keeps playlists
   ; and settings across an uninstall / reinstall.
 SectionEnd

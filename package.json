@@ -1,14 +1,14 @@
 {
-  "name": "obs-conductor",
-  "version": "2.3.0",
+  "name": "conductor",
+  "version": "2.4.0",
   "private": true,
-  "description": "OBS Conductor - playlist dock for OBS Studio, with master / slave mode (Windows, macOS, Linux)",
+  "description": "Conductor - playlist dock for OBS Studio, with master / slave mode (Windows, macOS, Linux)",
   "license": "GPL-3.0-or-later",
   "repository": {
     "type": "git",
-    "url": "https://github.com/noar-justedit/obs-conductor.git"
+    "url": "https://github.com/noar-justedit/conductor.git"
   },
-  "homepage": "https://github.com/noar-justedit/obs-conductor",
+  "homepage": "https://github.com/noar-justedit/conductor",
   "main": "src/main.js",
   "scripts": {
     "start": "node src/main.js",

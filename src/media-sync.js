@@ -47,11 +47,11 @@ function localRoot(localPath, mappings) {
   return /^[a-z]:$/i.test(to) ? to + '\\' : to;    // a whole drive keeps its "\" (E:\ not E:)
 }
 
-/** "D:\Media" -> "D:\Media (archive)"; a whole drive -> "D:\OBS Conductor archive". */
+/** "D:\Media" -> "D:\Media (archive)"; a whole drive -> "D:\Conductor archive". */
 function archiveRootFor(localPath, mappings) {
   const root = localRoot(localPath, mappings);
   // a whole drive, or a network share (\\server\share: no folder next to it)
-  if (/[\\/]$/.test(root) || /^[\\/]{2}[^\\/]+[\\/]+[^\\/]+$/.test(root)) return path.join(root, 'OBS Conductor archive');
+  if (/[\\/]$/.test(root) || /^[\\/]{2}[^\\/]+[\\/]+[^\\/]+$/.test(root)) return path.join(root, 'Conductor archive');
   return root + ' (archive)';
 }
 

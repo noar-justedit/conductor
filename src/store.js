@@ -96,7 +96,7 @@ class Store {
     const pl = this.loadPlaylist(name);
     pl.default_transition = this.defaultTransition();
     pl.default_duration = this.defaultDuration();
-    return '# OBS Conductor - playlist file\n' +
+    return '# Conductor - playlist file\n' +
       YAML.stringify({ format: 'obs-playlist', version: 1, name, ...pl });
   }
 

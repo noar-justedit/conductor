@@ -1,4 +1,4 @@
-# OBS Conductor - icon in the Windows notification area (system tray).
+# Conductor - icon in the Windows notification area (system tray).
 #
 # Started by the app itself (src/tray.js), hidden; stops when the app stops.
 # Every 1.5 s it asks the app (http://127.0.0.1:PORT/api/tray) what to show:
@@ -44,11 +44,11 @@ function Call-App([string]$path, [string]$method = 'GET') {
 
 $ni = New-Object System.Windows.Forms.NotifyIcon
 if ($icons['app']) { $ni.Icon = $icons['app'] }
-$ni.Text = 'OBS Conductor'
+$ni.Text = 'Conductor'
 $ni.Visible = $true
 
 $menu = New-Object System.Windows.Forms.ContextMenuStrip
-$line1 = $menu.Items.Add('OBS Conductor'); $line1.Enabled = $false
+$line1 = $menu.Items.Add('Conductor'); $line1.Enabled = $false
 $line2 = $menu.Items.Add(''); $line2.Enabled = $false; $line2.Visible = $false
 [void]$menu.Items.Add('-')
 $open = $menu.Items.Add('Open the dock in a browser')
@@ -56,11 +56,11 @@ $open.add_Click({ Start-Process "http://localhost:$Port/" })
 $log = $menu.Items.Add('Show the log')
 $log.add_Click({ if ($LogFile -and (Test-Path $LogFile)) { Start-Process notepad.exe -ArgumentList "`"$LogFile`"" } })
 [void]$menu.Items.Add('-')
-$quit = $menu.Items.Add('Quit OBS Conductor')
+$quit = $menu.Items.Add('Quit Conductor')
 $quit.add_Click({
   $answer = [System.Windows.Forms.MessageBox]::Show(
-    "Quit OBS Conductor?",
-    'OBS Conductor', [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Question)
+    "Quit Conductor?",
+    'Conductor', [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Question)
   if ($answer -ne [System.Windows.Forms.DialogResult]::Yes) { return }
   try { [void](Call-App '/api/app/quit' 'POST') } catch {}
   $ni.Visible = $false

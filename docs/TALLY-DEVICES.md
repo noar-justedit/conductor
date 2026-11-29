@@ -4,7 +4,7 @@ Utilisé par `src/tally/`. À lire avant de toucher au tally.
 
 ## Règle absolue (Noar)
 
-OBS Conductor **n'envoie JAMAIS de commande** à un switcher : jamais de cut,
+Conductor **n'envoie JAMAIS de commande** à un switcher : jamais de cut,
 de take, de changement de source, de rappel de preset, de réglage. Il **lit**.
 
 Autorisé (choix de Noar, 2.2) : les lectures, et ce que certaines machines
@@ -39,7 +39,7 @@ Tant que le tally n'est pas approuvé par Noar :
 machine  --(son protocole)-->  drivers/xxx.js  --(image commune)-->  index.js (moteur)  -->  dock
 ```
 
-- `src/tally/index.js` : le **moteur**, propre à OBS Conductor. Il ne connaît
+- `src/tally/index.js` : le **moteur**, propre à Conductor. Il ne connaît
   aucune machine. Il interroge le driver choisi, garde l'état de l'input
   choisi, gère la reconnexion, le test, le scan réseau.
 - `src/tally/drivers/*.js` : un **driver** par famille de machines. Il traduit

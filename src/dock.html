@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OBS Conductor</title>
+<title>Conductor</title>
 <style>
 /* ── just edit lab charter (same skin as syncto / ingesto) ─────────────────
    Three surfaces and nothing else: the page, a card on it, a hollow in the
@@ -17,7 +17,7 @@
   --page:#0a0b0e; --card:#14161c; --ins:#0e1014; --raise:#1b1d24;
   --text:#e8eaf0; --text2:#aeb3bd; --text3:#8b909b; --text4:#6f757f;
   --green:#35c98b; --red:#f2555a; --blue:#4d90f0; --orange:#f2a03d;
-  --app:#ff5ca8;                       /* OBS Conductor's colour: the logo only */
+  --app:#ff5ca8;                       /* Conductor's colour: the logo only */
   --r-card:14px; --r-ins:11px; --r-field:8px; --r-badge:4px;
   --focus:inset 0 0 0 1px rgba(255,255,255,.18);
   --font:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',system-ui,sans-serif;
@@ -61,9 +61,7 @@ svg{width:14px;height:14px;flex-shrink:0}
 header{position:sticky;top:0;z-index:5;background:var(--page);padding:8px 8px 6px 10px;display:flex;align-items:center;gap:4px}
 .logo{font-family:'Poppins',var(--font);font-weight:700;font-size:14px;letter-spacing:.02em;text-transform:lowercase;
   color:var(--text);white-space:nowrap;line-height:1.2;min-width:0;overflow:hidden;text-overflow:ellipsis;flex-shrink:1}
-.logo span{color:var(--app)} .logo .lw{color:var(--text)}
-/* narrow dock with STOP TALLY shown: "obs." alone rather than a cut word */
-@media (max-width:340px){ body.tallyon .logo .lw{display:none} }
+.logo span{color:var(--app)}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--text4);flex-shrink:0}
 .dot.ok{background:var(--green)} .dot.bad{background:var(--red)} .dot.warn{background:var(--orange)}
 .badge{font-size:9px;font-weight:700;letter-spacing:.1em;padding:3px 6px;border-radius:var(--r-badge);
@@ -431,7 +429,7 @@ button.durbtn.def{color:var(--text3)}
 
 <div id="airFrame"></div>
 <header>
-  <div class="logo" title="OBS Conductor">obs<span>.</span><span class="lw">conductor</span></div>
+  <div class="logo" title="Conductor">conductor<span>.</span></div>
   <span class="dot" id="obsDot"></span>
   <span id="obsTxt"></span>
   <div class="roleseg" id="roleSeg">
@@ -439,7 +437,7 @@ button.durbtn.def{color:var(--text3)}
     <button id="roleS" title="This PC follows a master">SLAVE</button>
   </div>
   <div class="tabs">
-    <button class="danger panic hidden" id="btnPanic" title="Stops the whole tally at once: OBS Conductor then sends nothing to any switcher (OBS and the master / slave links go on)">STOP TALLY</button>
+    <button class="danger panic hidden" id="btnPanic" title="Stops the whole tally at once: Conductor then sends nothing to any switcher (OBS and the master / slave links go on)">STOP TALLY</button>
     <button class="tabbtn on" id="tabPlaylist" title="Home: on air and playlist"></button>
     <button class="tabbtn" id="tabSync" title="Settings"></button>
   </div>
@@ -604,7 +602,7 @@ button.durbtn.def{color:var(--text3)}
   </section>
 
   <section id="secTally">
-    <div class="cardrow" title="Is this OBS on air on the switcher? OBS Conductor only READS the switcher: it never sends it a command"><span class="lbl grow">Tally</span><span class="stbadge" id="tlBadge">OFF</span></div>
+    <div class="cardrow" title="Is this OBS on air on the switcher? Conductor only READS the switcher: it never sends it a command"><span class="lbl grow">Tally</span><span class="stbadge" id="tlBadge">OFF</span></div>
     <div class="cardrow" style="margin-top:8px">
       <span class="small grow" id="tlCutTxt"></span>
       <button id="tlCutBtn"></button>
@@ -651,7 +649,7 @@ button.durbtn.def{color:var(--text3)}
   </section>
 
   <section id="secApp">
-    <div class="cardrow" title="This app: the dock's web server on this PC"><span class="lbl grow">OBS Conductor server</span><span class="small faint" id="setVersion"></span></div>
+    <div class="cardrow" title="This app: the dock's web server on this PC"><span class="lbl grow">Conductor server</span><span class="small faint" id="setVersion"></span></div>
     <div class="cardrow" style="margin-top:8px">
       <span class="small dim grow">Dock port</span>
       <input id="setPort" type="number" min="1024" max="65535" title="1024 to 65535. Applies after a restart">
@@ -666,14 +664,14 @@ button.durbtn.def{color:var(--text3)}
     <div class="status" id="setIps"></div>
     <div class="status hidden" id="setRestartNote" style="color:var(--orange);white-space:normal">Restart the app to apply. New port: close OBS once, the dock follows.</div>
     <div class="cardrow" style="margin-top:10px"><span class="grow"></span>
-      <button class="danger" id="btnQuit" title="Stop the app on this PC">Quit OBS Conductor</button></div>
+      <button class="danger" id="btnQuit" title="Stop the app on this PC">Quit Conductor</button></div>
   </section>
 </div>
 
 <div class="verfoot" id="verFoot"></div>
 
 <div id="down" class="overlay hidden"><div class="modal">
-  <div class="t" id="downT" style="color:var(--orange)">OBS Conductor is not running</div>
+  <div class="t" id="downT" style="color:var(--orange)">Conductor is not running</div>
   <p id="downP"></p>
   <div class="row small faint"><span class="spin"></span>Waiting...</div>
 </div></div>
@@ -704,13 +702,13 @@ button.durbtn.def{color:var(--text3)}
 <script>
 // ---------- tiny helpers ----------
 const $ = id => document.getElementById(id);
-const RELEASES = 'github.com/noar-justedit/obs-conductor/releases';
+const RELEASES = 'github.com/noar-justedit/conductor/releases';
 /** This PC's system: from the app, or guessed by the browser (app not running). */
 const osName = () => (typeof S !== 'undefined' && S && S.platform) ||
   (/Mac/i.test(navigator.platform) ? 'darwin' : /Win/i.test(navigator.platform) ? 'win32' : 'linux');
 /** Where to start the app from, worded for this system. */
-const startHint = () => ({ win32: 'Start menu &rsaquo; OBS Conductor', darwin: 'Applications &rsaquo; OBS Conductor' })[osName()] ||
-  'the applications menu &rsaquo; OBS Conductor';
+const startHint = () => ({ win32: 'Start menu &rsaquo; Conductor', darwin: 'Applications &rsaquo; Conductor' })[osName()] ||
+  'the applications menu &rsaquo; Conductor';
 const ICON = {
   play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',
   stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="1.5"/></svg>',
@@ -1013,7 +1011,7 @@ $('tlTest').onclick = async () => {
  * Guides the user through a short test of the tally on his switcher, then
  * builds a report (text) he copies or saves and posts himself. Reads only:
  * the user moves the sources on the switcher with the switcher's own controls. */
-const TA_ISSUES = 'https://github.com/noar-justedit/obs-conductor/issues/new';
+const TA_ISSUES = 'https://github.com/noar-justedit/conductor/issues/new';
 const TA_WORD = {pgm: 'ON AIR', pvw: 'PVW', none: 'not on air'};
 const taDock = t => t.cut ? 'STOPPED' : !t.configured ? 'not configured' : !t.connected ? 'NO TALLY (switcher not reached)'
   : t.state === 'pgm' ? 'ON AIR' + ((t.pgm || []).length ? ` (${t.pgm.join(', ')})` : '')
@@ -1025,7 +1023,7 @@ const TA_STEPS = [
   {id: 'intro', kind: 'intro'},
   {id: 'connect', kind: 'connect', title: 'Connection test'},
   {id: 'identity', kind: 'ask', title: 'Switcher recognised',
-   q: () => `OBS Conductor reads: <b>${esc(ta.model || 'unknown model')}</b>. Is that your switcher?`,
+   q: () => `Conductor reads: <b>${esc(ta.model || 'unknown model')}</b>. Is that your switcher?`,
    choices: [['Yes', 'ok'], ['No, or not sure', 'problem']], field: 'Real model and firmware, if you know them (optional)', machine: true},
   {id: 'inputs', kind: 'ask', title: 'Input names',
    q: () => 'Do these names match the ones your switcher shows?', names: true,
@@ -1099,7 +1097,7 @@ function taRender(){
   $('taNext').disabled = false;
   if (st.kind === 'intro') {
     body.innerHTML = `<p>This guides you through a short test of the tally on <b>your</b> switcher (about 10 minutes), then gives you a report to send back. It helps the next version support your machine.</p>
-      <p>OBS Conductor only <b>reads</b> the switcher: it never sends a command. You move the sources on the switcher yourself, with its own controls.</p>
+      <p>Conductor only <b>reads</b> the switcher: it never sends a command. You move the sources on the switcher yourself, with its own controls.</p>
       <div id="taReady"></div>`;
     taIntro();
   } else if (st.kind === 'connect') {
@@ -1269,7 +1267,7 @@ function renderTally(){
   $('tlCutTxt').style.color = cut ? 'var(--orange)' : t.connected ? 'var(--green)' : '';
   $('tlCutBtn').textContent = cut ? 'Turn the tally on' : 'Stop tally';
   $('tlCutBtn').className = cut ? 'primary' : 'danger';
-  $('tlCutBtn').title = cut ? 'OBS Conductor will read the switcher again (reads only)' : 'Stops the whole tally at once: nothing is sent to any switcher any more';
+  $('tlCutBtn').title = cut ? 'Conductor will read the switcher again (reads only)' : 'Stops the whole tally at once: nothing is sent to any switcher any more';
   $('tlScan').disabled = cut; $('tlTest').disabled = cut;
   // Settings
   $('tlBadge').textContent = cut ? 'STOPPED' : !t.configured ? 'OFF' : t.connected ? 'CONNECTED' : 'DISCONNECTED';
@@ -1344,7 +1342,7 @@ function showTab(t){
   $('pageSync').classList.toggle('hidden', t !== 'sync');
   $('tabPlaylist').classList.toggle('on', t === 'playlist');
   $('tabSync').classList.toggle('on', t === 'sync');
-  try { localStorage.setItem('obsConductorTab', t); } catch(e) {}
+  try { localStorage.setItem('ConductorTab', t); } catch(e) {}
   if (t === 'sync') {
     loadSettings(); loadMasterInfo(); renderSlaveCard();
     if (isSlave() && hasMaster()) {
@@ -1961,7 +1959,7 @@ function applyState(){
   $('obsDot').title = $('obsTxt').title = S.simulated ? 'Simulated OBS' : (obsOk ? 'OBS connected' : 'OBS offline: ' + (S.obs.error || ''));
   const role = S.role;
   renderLock();
-  $('verFoot').textContent = 'OBS Conductor v' + S.version + (S.simulated ? ' · simulation' : '');
+  $('verFoot').textContent = 'Conductor v' + S.version + (S.simulated ? ' · simulation' : '');
   $('verFoot').title = '';
   $('roleM').classList.toggle('on', role === 'master');
   $('roleS').classList.toggle('on', role === 'slave');
@@ -2370,7 +2368,7 @@ async function pollState(){
   } catch(e) {
     if (++failures >= 3) {
       closeMenu(); $('modal').classList.add('hidden'); $('down').classList.remove('hidden');
-      $('downT').textContent = updating ? 'Updating OBS Conductor' : 'OBS Conductor is not running';
+      $('downT').textContent = updating ? 'Updating Conductor' : 'Conductor is not running';
       $('downP').innerHTML = updating ? 'Back in a moment.' : 'Start it: <b>' + startHint() + '</b>.';
     }
     $('obsDot').className = 'dot bad';
@@ -2658,7 +2656,7 @@ $('btnRoots').onclick = loadRoots;
 // ---------- quit the app ----------
 $('btnQuit').onclick = async () => {
   const what = isSlave() && hasMaster() ? 'This PC stops following the master. ' : (isPlayingNow() ? 'Playback stops. ' : '');
-  const ok = await confirmBox('Quit OBS Conductor?', what + 'Restart: ' + startHint().replace(/&rsaquo;/g, '>') + '.', 'Quit', 'danger');
+  const ok = await confirmBox('Quit Conductor?', what + 'Restart: ' + startHint().replace(/&rsaquo;/g, '>') + '.', 'Quit', 'danger');
   if (!ok) return;
   try {
     if (dirty) { clearTimeout(saveTimer); await save(); }
@@ -2671,7 +2669,7 @@ $('btnQuit').onclick = async () => {
 // ---------- start ----------
 (async function init(){
   let tab = 'playlist';
-  try { tab = localStorage.getItem('obsConductorTab') || 'playlist'; } catch(e) {}
+  try { tab = localStorage.getItem('ConductorTab') || 'playlist'; } catch(e) {}
   await pollState();
   await loadObsLists();
   try { await loadPlaylists(); } catch(e) { flashError('Cannot load playlists: ' + e.message); }

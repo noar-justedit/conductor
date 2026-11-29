@@ -1,14 +1,14 @@
 /*
- * OBS Conductor - icon in the macOS menu bar (top right of the screen).
+ * Conductor - icon in the macOS menu bar (top right of the screen).
  *
  * Started hidden by the app itself (src/tray.js), stopped with it. Every
  * 1.5 s it asks the app (http://127.0.0.1:PORT/api/tray) what to show: a
  * coloured dot (green all good, orange needs a look, red connection lost),
  * two status lines in the menu. "Quit" asks first, then calls
  * POST /api/app/quit. Built by build_mac.command (clang) into
- * OBS Conductor.app/Contents/MacOS/OBSConductorMenu.
+ * Conductor.app/Contents/MacOS/ConductorMenu.
  *
- *   OBSConductorMenu --port 8090 --parent-pid 1234 --log-file /path/to.log
+ *   ConductorMenu --port 8090 --parent-pid 1234 --log-file /path/to.log
  */
 #import <Cocoa/Cocoa.h>
 #include <errno.h>
@@ -60,11 +60,11 @@
   self.item = [[NSStatusBar systemStatusBar] statusItemWithLength:NSVariableStatusItemLength];
   self.item.button.image = [self glyph];
   self.item.button.imagePosition = NSImageLeft;
-  self.item.button.toolTip = @"OBS Conductor";
+  self.item.button.toolTip = @"Conductor";
 
   NSMenu *menu = [[NSMenu alloc] init];
   menu.autoenablesItems = NO;
-  self.line1 = [menu addItemWithTitle:@"OBS Conductor" action:nil keyEquivalent:@""];
+  self.line1 = [menu addItemWithTitle:@"Conductor" action:nil keyEquivalent:@""];
   self.line1.enabled = NO;
   self.line2 = [menu addItemWithTitle:@"" action:nil keyEquivalent:@""];
   self.line2.enabled = NO;
@@ -75,7 +75,7 @@
   NSMenuItem *log = [menu addItemWithTitle:@"Show the log" action:@selector(showLog:) keyEquivalent:@""];
   log.target = self; log.enabled = YES;
   [menu addItem:[NSMenuItem separatorItem]];
-  NSMenuItem *quit = [menu addItemWithTitle:@"Quit OBS Conductor" action:@selector(quitApp:) keyEquivalent:@""];
+  NSMenuItem *quit = [menu addItemWithTitle:@"Quit Conductor" action:@selector(quitApp:) keyEquivalent:@""];
   quit.target = self; quit.enabled = YES;
   self.item.menu = menu;
 
@@ -107,9 +107,9 @@
     if (![j isKindOfClass:[NSDictionary class]]) return;
     NSDictionary *d = j;
     dispatch_async(dispatch_get_main_queue(), ^{
-      NSString *l1 = [d[@"line1"] isKindOfClass:[NSString class]] ? d[@"line1"] : @"OBS Conductor";
+      NSString *l1 = [d[@"line1"] isKindOfClass:[NSString class]] ? d[@"line1"] : @"Conductor";
       NSString *l2 = [d[@"line2"] isKindOfClass:[NSString class]] ? d[@"line2"] : @"";
-      NSString *tip = [d[@"tooltip"] isKindOfClass:[NSString class]] ? d[@"tooltip"] : @"OBS Conductor";
+      NSString *tip = [d[@"tooltip"] isKindOfClass:[NSString class]] ? d[@"tooltip"] : @"Conductor";
       NSString *lv = [d[@"level"] isKindOfClass:[NSString class]] ? d[@"level"] : @"app";
       self.line1.title = l1;
       self.line2.title = l2;
@@ -132,7 +132,7 @@
 - (void)quitApp:(id)sender {
   [NSApp activateIgnoringOtherApps:YES];
   NSAlert *a = [[NSAlert alloc] init];
-  a.messageText = @"Quit OBS Conductor?";
+  a.messageText = @"Quit Conductor?";
   a.informativeText = @"The dock in OBS stops working until the app is started again.";
   [a addButtonWithTitle:@"Quit"];
   [a addButtonWithTitle:@"Cancel"];

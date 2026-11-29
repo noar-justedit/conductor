@@ -8,42 +8,51 @@
  * Installed: the program folder is read-only, so config lives in the user's
  * own folder, seeded on first run from the templates the build put in
  * <app>/config_template:
- *   Windows  %LOCALAPPDATA%\OBSConductor          (OBSConductor.exe = node.exe renamed)
- *   macOS    ~/Library/Application Support/OBSConductor   (OBS Conductor.app)
- *   Linux    $XDG_CONFIG_HOME/obs-conductor, i.e. ~/.config/obs-conductor (.deb, AppImage)
- * The macOS and Linux launchers say "installed" with OBSCONDUCTOR_PACKAGED=1.
+ *   Windows  %LOCALAPPDATA%\Conductor          (Conductor.exe = node.exe renamed)
+ *   macOS    ~/Library/Application Support/Conductor   (Conductor.app)
+ *   Linux    $XDG_CONFIG_HOME/conductor, i.e. ~/.config/conductor (.deb, AppImage)
+ * The macOS and Linux launchers say "installed" with CONDUCTOR_PACKAGED=1.
  */
 
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
 
-const APP_NAME = 'OBSConductor';
-// earlier names, newest first: OBS Playlist (1.0.1 - 1.2.x), OBS Scheduler
-const OLD_APP_NAMES = ['OBSPlaylist', 'OBSScheduler'];
+const APP_NAME = 'Conductor';
+// the folders of the app under its earlier names, newest first: OBS Conductor
+// (1.3 - 2.3), OBS Playlist (1.0.1 - 1.2.x), OBS Scheduler
+const OLD_DATA_DIRS = { win32: ['OBSConductor', 'OBSPlaylist', 'OBSScheduler'], darwin: ['OBSConductor'], linux: ['obs-conductor'] };
+// written in the new folder when it was made from an older one (main.js adds
+// the dock to OBS again, under its new name)
+const MOVED_MARK = 'moved-from.txt';
 const ROOT = path.resolve(__dirname, '..');
 
-const isPackaged = () => process.env.OBSCONDUCTOR_PACKAGED === '1' ||
-  path.basename(process.execPath).toLowerCase() === 'obsconductor.exe';
+const isPackaged = () => process.env.CONDUCTOR_PACKAGED === '1' ||
+  path.basename(process.execPath).toLowerCase() === 'conductor.exe';
 
 /** The folder holding the user's own data, by system (see header). */
 function systemDataDir(platform = process.platform, env = process.env, home = os.homedir()) {
   if (platform === 'win32') return path.join(env.LOCALAPPDATA || path.join(home, 'AppData', 'Local'), APP_NAME);
   if (platform === 'darwin') return path.join(home, 'Library', 'Application Support', APP_NAME);
-  return path.join(env.XDG_CONFIG_HOME || path.join(home, '.config'), 'obs-conductor');
+  return path.join(env.XDG_CONFIG_HOME || path.join(home, '.config'), 'conductor');
 }
 
 function userDataDir() {
   // tests / screenshots: a throw-away folder instead of the project's config/
-  if (process.env.OBSCONDUCTOR_DATA_DIR) { fs.mkdirSync(process.env.OBSCONDUCTOR_DATA_DIR, { recursive: true }); return process.env.OBSCONDUCTOR_DATA_DIR; }
+  if (process.env.CONDUCTOR_DATA_DIR) { fs.mkdirSync(process.env.CONDUCTOR_DATA_DIR, { recursive: true }); return process.env.CONDUCTOR_DATA_DIR; }
   if (!isPackaged()) { const d = path.join(ROOT, 'dev-data'); fs.mkdirSync(d, { recursive: true }); return d; }
   const d = systemDataDir();
-  // Windows, first run after a rename: the settings and playlists of the app
-  // under its former name are copied over (the old folder is left untouched).
-  if (process.platform === 'win32' && !fs.existsSync(d)) {
+  // first run after a rename: the settings and playlists of the app under its
+  // former name are copied over (the old folder is left untouched)
+  if (!fs.existsSync(d)) {
     const base = path.dirname(d);
-    const old = OLD_APP_NAMES.map(n => path.join(base, n)).find(o => fs.existsSync(path.join(o, 'config')));
-    if (old) try { fs.cpSync(old, d, { recursive: true }); } catch (_) {}
+    const old = (OLD_DATA_DIRS[process.platform] || OLD_DATA_DIRS.linux).map(n => path.join(base, n))
+      .find(o => fs.existsSync(path.join(o, 'config')));
+    if (old) try {
+      // the old logs stay where they are
+      fs.cpSync(old, d, { recursive: true, filter: src => path.relative(old, src).split(path.sep)[0] !== 'logs' });
+      fs.writeFileSync(path.join(d, MOVED_MARK), old + '\n');
+    } catch (_) {}
   }
   fs.mkdirSync(d, { recursive: true });
   return d;
@@ -71,4 +80,11 @@ function ensureDefaultConfig() {
   }
 }
 
-module.exports = { APP_NAME, ROOT, isPackaged, systemDataDir, userDataDir, settingsPath, playlistsDir, ensureDefaultConfig };
+/** The former data folder this one was copied from (once: the mark is removed), or null. */
+function takeMovedFrom() {
+  const f = path.join(userDataDir(), MOVED_MARK);
+  try { const old = fs.readFileSync(f, 'utf8').trim(); fs.rmSync(f, { force: true }); return old || null; }
+  catch (_) { return null; }
+}
+
+module.exports = { APP_NAME, ROOT, OLD_DATA_DIRS, takeMovedFrom, isPackaged, systemDataDir, userDataDir, settingsPath, playlistsDir, ensureDefaultConfig };

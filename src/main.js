@@ -1,6 +1,6 @@
 'use strict';
 /*
- * OBS Conductor - companion app behind the OBS dock (Windows, macOS, Linux).
+ * Conductor - companion app behind the OBS dock (Windows, macOS, Linux).
  *
  * Runs in the background on every machine, master or slave:
  * - serves the dock page and its API (server.js) on http://localhost:8090
@@ -50,16 +50,16 @@ const stamp = () => {
   return d.toLocaleString('sv-SE') + '.' + String(d.getMilliseconds()).padStart(3, '0');   // local time
 };
 // Installed, the app runs hidden (no window): everything also goes to
-// <user data>/logs/OBSConductor.log, see paths.js (over 5 MB: moved to
-// OBSConductor.old.log and a new one is started).
+// <user data>/logs/Conductor.log, see paths.js (over 5 MB: moved to
+// Conductor.old.log and a new one is started).
 let logFd = null, logPath = '';
 function openLogFile() {
   if (!paths.isPackaged()) return;
   try {
     const dir = path.join(paths.userDataDir(), 'logs');
     fs.mkdirSync(dir, { recursive: true });
-    const f = logPath = path.join(dir, 'OBSConductor.log');
-    if (fs.existsSync(f) && fs.statSync(f).size > 5e6) fs.renameSync(f, path.join(dir, 'OBSConductor.old.log'));
+    const f = logPath = path.join(dir, 'Conductor.log');
+    if (fs.existsSync(f) && fs.statSync(f).size > 5e6) fs.renameSync(f, path.join(dir, 'Conductor.old.log'));
     logFd = fs.openSync(f, 'a');
   } catch (_) { logFd = null; }
 }
@@ -215,7 +215,7 @@ class Companion {
     const rc = obsSetup.main('install');
     if (rc === 0) {
       log.info('Dock added to OBS (first run)');
-      this.notes.add('Dock added to OBS', 'Open OBS: Docks > OBS Conductor.');
+      this.notes.add('Dock added to OBS', 'Open OBS: Docks > Conductor.');
       this.client.reconnectNow();
     } else if (rc === 1) {
       this._hookTried = 'never';   // an error: not every 2 s (see install.log)
@@ -353,7 +353,7 @@ class Companion {
     else if (ws === 'off' || (role === 'slave' && sync.phase === 'done' && ((sync.busy || []).length || (sync.errors || []).length))
              || (role === 'slave' && (sync.phase === 'error' || sync.phase === 'need_folders'))
              || (role === 'slave' && versionDiff)) level = 'tray_warn';
-    const tooltip = ('OBS Conductor - ' + line1).slice(0, 63);   // Windows limit
+    const tooltip = ('Conductor - ' + line1).slice(0, 63);   // Windows limit
     return { tooltip, line1, line2, level, notes: this.notes.since(since) };
   }
 
@@ -557,16 +557,16 @@ async function stopRunning() {
   try {
     const r = await fetch(`http://127.0.0.1:${port}/api/app/quit`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: '{}', signal: AbortSignal.timeout(3000) });
-    console.log(r.ok ? 'OBS Conductor stopped' : `OBS Conductor answered HTTP ${r.status}`);
+    console.log(r.ok ? 'Conductor stopped' : `Conductor answered HTTP ${r.status}`);
     return r.ok ? 0 : 1;
-  } catch (_) { console.log('OBS Conductor is not running'); return 0; }
+  } catch (_) { console.log('Conductor is not running'); return 0; }
 }
 
 function main() {
   if (process.argv.includes('--stop')) { stopRunning().then(code => process.exit(code)); return; }
   if (process.argv.includes('--add-dock')) { paths.ensureDefaultConfig(); process.exit(obsSetup.main('install')); }
   openLogFile();
-  log.info(`=== OBS Conductor ${require('../package.json').version} starting (Node ${process.versions.node}, ${process.platform}) ===`);
+  log.info(`=== Conductor ${require('../package.json').version} starting (Node ${process.versions.node}, ${process.platform}) ===`);
   paths.ensureDefaultConfig();
   if (paths.isPackaged()) obsSetup.loaderPage();   // the dock's page, kept up to date
   // Windows 2.3.0: "start with Windows" is for every user now (HKLM). The
@@ -574,24 +574,30 @@ function main() {
   if (process.platform === 'win32' && paths.isPackaged()) {
     const { execFile } = require('child_process');
     const RUN = 'Software\\Microsoft\\Windows\\CurrentVersion\\Run';
-    execFile('reg', ['query', `HKLM\\${RUN}`, '/v', 'OBS Conductor'], { windowsHide: true }, e => {
-      if (!e) execFile('reg', ['delete', `HKCU\\${RUN}`, '/v', 'OBS Conductor', '/f'], { windowsHide: true }, () => {});
+    execFile('reg', ['query', `HKLM\\${RUN}`, '/v', 'Conductor'], { windowsHide: true }, e => {
+      if (e) return;
+      // per-user entries of older installs, under the former name too (2.4.0)
+      for (const name of ['Conductor', 'OBS Conductor']) execFile('reg', ['delete', `HKCU\\${RUN}`, '/v', name, '/f'], { windowsHide: true }, () => {});
     });
   }
   const simulate = process.argv.includes('--simulate');
   // the simulated OBS keeps its scene collection files in a temp folder
-  if (simulate && !process.env.OBS_CONFIG_DIR) process.env.OBS_CONFIG_DIR = path.join(os.tmpdir(), 'obs-conductor-sim-obs');
+  if (simulate && !process.env.OBS_CONFIG_DIR) process.env.OBS_CONFIG_DIR = path.join(os.tmpdir(), 'conductor-sim-obs');
   const app = new Companion(simulate);
+  // first run under the new name (2.4.0): settings copied from the former
+  // folder; the dock is added to OBS again, under its new name
+  const moved = paths.takeMovedFrom();
+  if (moved) { log.info(`Settings and playlists copied from ${moved}`); app.store.setObsHooked(false); }
   const dash = app.store.settings().dashboard || {};
   let port = parseInt(dash.port, 10) || 8090;
   if (!(port >= 1024 && port <= 65535)) { log.warn(`Dock port ${dash.port} can't be used: 8090 instead`); port = 8090; }
   const bind = String(dash.bind || '0.0.0.0');
   app.listening = { port, bind };
   startServer(app, port, bind);
-  log.info(`Dock page: http://localhost:${port}/  (in OBS: Docks > OBS Conductor)`);
+  log.info(`Dock page: http://localhost:${port}/  (in OBS: Docks > Conductor)`);
   app.wake();
   const role = app.store.role();
-  app.notes.add('OBS Conductor is running', role ? role.toUpperCase() : 'Choose master or slave in the OBS dock.');
+  app.notes.add('Conductor is running', role ? role.toUpperCase() : 'Choose master or slave in the OBS dock.');
   app.tray = new Tray({ port, log, logFile: logPath });
   app.tray.start();
   const bye = () => { app.tray.stop(); process.exit(0); };

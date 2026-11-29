@@ -17,7 +17,7 @@ later (with a confirmation).
 
 If OBS's WebSocket server is off, an orange banner gives the 3 steps in
 OBS (Tools > WebSocket Server Settings > Enable WebSocket server > OK).
-OBS Conductor then connects by itself: port and password are read from
+Conductor then connects by itself: port and password are read from
 OBS's own settings, nothing to type. Needed on the master AND the slaves
 (the app drives each PC's OBS through it).
 
@@ -189,10 +189,10 @@ Settings tab (everything is saved as soon as a field is left)
                      the slaves connect with), show / copy buttons. The
                      password is shown only in the dock of the master PC.
    Tally             see TALLY below.
-   OBS Conductor     version, dock port, reachable from the network (needed
+   Conductor     version, dock port, reachable from the network (needed
      server          on a master) or this PC only, this PC's IP address. Port
                      and network changes apply after restarting the app.
-                     "Quit OBS Conductor" stops the app on this PC (with a
+                     "Quit Conductor" stops the app on this PC (with a
                      confirmation). The dock then waits for it.
    On a slave:
    Master            the master followed, its address, the link state,
@@ -215,7 +215,7 @@ Settings tab (everything is saved as soon as a field is left)
                      it moves the copies already made at the next Sync (no
                      new download). A folder chosen when a Sync asks for one
                      switches to custom.
-   Tally, OBS Conductor server: the same as on the master.
+   Tally, Conductor server: the same as on the master.
 
 -----------------------------------------------------------------
 
@@ -256,10 +256,10 @@ and back). You move the sources on the switcher yourself. At the end it gives
 you a report to copy, save as a file, or paste in a GitHub issue (it opens
 one for you): your password and the switcher's address are hidden, the input
 names are in it. It helps get a new switcher supported. Reads only.
-OBS Conductor never sends a command to the switcher: it only reads.
+Conductor never sends a command to the switcher: it only reads.
 The tally is in BETA. It starts CUT each time the app starts: "Turn the
 tally on" in Settings > Tally. While it runs, a red STOP TALLY button at the top
-of the dock cuts it at once: OBS Conductor then sends nothing at all to any
+of the dock cuts it at once: Conductor then sends nothing at all to any
 switcher (OBS and the master / slave links go on). STOP TALLY works even when the
 dock is locked.
 Not supported: Roland V-60HD / XS-62S (one network connection only),
@@ -280,16 +280,16 @@ triangle: green all good, orange something to look at (WebSocket off in
 OBS, Sync problem, versions differ), red connection lost (OBS here, or the
 master). Pink (the app's colour): master or slave not chosen yet. Hover for the state (role,
 OBS connected, scene on air or master followed). Right-click: state, open the dock in a browser,
-show the log, quit OBS Conductor (asks first). Double-click: open the dock
+show the log, quit Conductor (asks first). Double-click: open the dock
 in a browser.
 
 macOS: top right of the screen, in the menu bar: the logo with a coloured
 dot after it (same colours: green, orange, red; no dot until master or
 slave is chosen). Click: state, open the dock in a browser, show the log,
-quit OBS Conductor (asks first). No notifications on macOS.
+quit Conductor (asks first). No notifications on macOS.
 
 When the app is not running, the dock in OBS says so (Windows: Start menu
-> OBS Conductor; macOS: Applications > OBS Conductor; Linux: the
+> Conductor; macOS: Applications > Conductor; Linux: the
 applications menu) and opens by itself as soon as it runs. A web page
 can't start a program: starting is done from there or at logon.
 Notifications: app started, WebSocket off in OBS, master lost / back,
@@ -307,7 +307,7 @@ LIMITS
    - Master/slave alignment depends on the network: a few ms on wired LAN,
      more on Wi-Fi. Not frame-accurate (no genlock).
    - The network scan covers this PC's network (a.b.c.1 - 254) on ports
-     4455 (OBS) and 8090 (OBS Conductor). Other sub-networks: type the address.
+     4455 (OBS) and 8090 (Conductor). Other sub-networks: type the address.
    - If OBS is closed or restarts, the app reconnects on its own; the
      playlist clock keeps running and the scene due is sent when OBS is back.
    - Changes are made from this PC only (its dock in OBS, or a browser on

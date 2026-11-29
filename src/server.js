@@ -33,7 +33,7 @@ const obsSetup = require('./obs-setup');
 const obsSettings = require('./obs-settings');
 const crypto = require('crypto');
 const { FAKE_NETWORK } = require('./fake-obs');
-const FILE_FILTER = 'OBS Conductor playlist (*.obsplaylist)|*.obsplaylist|YAML (*.yaml;*.yml)|*.yaml;*.yml|All files|*.*';
+const FILE_FILTER = 'Conductor playlist (*.obsplaylist)|*.obsplaylist|YAML (*.yaml;*.yml)|*.yaml;*.yml|All files|*.*';
 
 /** The request comes from this PC (the dock inside OBS, the tray icon). */
 const isLocal = req => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
@@ -180,7 +180,7 @@ function startServer(app, port, bind) {
       }
       case '/api/whoami': {
         // read by the slaves' network scan
-        return json(res, { app: 'obs-conductor', version: app.version, name: os.hostname(), role: store.role(),
+        return json(res, { app: 'conductor', version: app.version, name: os.hostname(), role: store.role(),
                            obs_port: localWebsocket(app).port });
       }
       case '/api/master_info': {
@@ -209,7 +209,7 @@ function startServer(app, port, bind) {
         return media.serve(req, res, app.installer.file);
       }
       case '/api/tally/devices':
-        // Settings > Tally: the switcher models OBS Conductor can read
+        // Settings > Tally: the switcher models Conductor can read
         return json(res, { devices: require('./tally/index').catalog() });
       case '/api/tally/inputs':
         // Settings > Tally: the switcher's inputs [{id, name}], to pick this OBS's one
@@ -233,7 +233,7 @@ function startServer(app, port, bind) {
         if (!body) return json(res, { error: 'no report yet' }, 404);
         res.writeHead(200, {
           'Content-Type': 'text/plain; charset=utf-8',
-          'Content-Disposition': 'attachment; filename="obs-conductor-tally-report.txt"',
+          'Content-Disposition': 'attachment; filename="conductor-tally-report.txt"',
           'Content-Length': Buffer.byteLength(body),
         });
         return res.end(body);
@@ -626,7 +626,7 @@ function startServer(app, port, bind) {
   });
   server.on('error', e => {
     app.log.error(e.code === 'EADDRINUSE'
-      ? `Port ${port} is already used - is OBS Conductor already running?`
+      ? `Port ${port} is already used - is Conductor already running?`
       : `Server error: ${e.message}`);
     process.exit(1);
   });

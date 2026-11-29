@@ -1,14 +1,14 @@
 'use strict';
 /*
- * OBS Conductor: builds the Windows installer ON WINDOWS.
+ * Conductor: builds the Windows installer ON WINDOWS.
  * Started by build_windows.bat (which first brings the exact Node.js
  * runtime, checked against nodejs.org's fingerprint, and runs this script
  * with it). Not meant to be run on its own.
  *
  * Same result as build_windows.command on a Mac:
- *   dist\OBSConductor-Setup-X.Y.Z.exe
- * How: the Node.js runtime renamed OBSConductor.exe (nothing is compiled)
- * + the app's code, packed by NSIS (installer\OBSConductor.nsi).
+ *   dist\Conductor-Setup-X.Y.Z.exe
+ * How: the Node.js runtime renamed Conductor.exe (nothing is compiled)
+ * + the app's code, packed by NSIS (installer\Conductor.nsi).
  */
 const fs = require('fs');
 const path = require('path');
@@ -33,7 +33,7 @@ if (!npmCli) fail('npm not found next to the Node.js runtime');
 const env = { ...process.env, PATH: NODE_DIR + path.delimiter + (process.env.PATH || '') };
 const npm = (args, cwd) => run(process.execPath, [npmCli, ...args], { cwd, env });
 
-say(`=== OBS Conductor ${VERSION} - Windows build (on Windows) ===`);
+say(`=== Conductor ${VERSION} - Windows build (on Windows) ===`);
 
 // ---- 1. NSIS ---------------------------------------------------------------
 function findMakensis() {
@@ -74,19 +74,19 @@ if (r.status !== 0) {
 console.log(out.split(/\r?\n/).filter(l => /^# (pass|fail)/.test(l)).join('\n'));
 
 // ---- 3. app folder: node.exe renamed + launchers + sources -------------------
-// OBSConductor.exe is Node.js itself, renamed: the name tells paths.js it runs
+// Conductor.exe is Node.js itself, renamed: the name tells paths.js it runs
 // installed (settings in %LOCALAPPDATA%), and Node.js's own signature stays.
 say('Putting the app together');
 const WORK = path.join(ROOT, 'build', 'win');
-const OUT = path.join(WORK, 'OBSConductor');
+const OUT = path.join(WORK, 'Conductor');
 fs.rmSync(WORK, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
-fs.copyFileSync(process.execPath, path.join(OUT, 'OBSConductor.exe'));
+fs.copyFileSync(process.execPath, path.join(OUT, 'Conductor.exe'));
 const lic = path.join(NODE_DIR, 'LICENSE');
 if (!fs.existsSync(lic)) fail('the Node.js LICENSE file is missing next to node.exe');
 fs.copyFileSync(lic, path.join(OUT, 'NODE-LICENSE.txt'));
 // Windows' own line endings for its scripts
-for (const f of ['OBSConductor.vbs', 'OBSConductor.cmd']) {
+for (const f of ['Conductor.vbs', 'Conductor.cmd']) {
   const txt = fs.readFileSync(path.join(ROOT, 'installer', f), 'utf8').replace(/\r?\n/g, '\r\n');
   fs.writeFileSync(path.join(OUT, f), txt);
 }
@@ -111,9 +111,9 @@ fs.rmSync(path.join(APP, 'package-lock.json'), { force: true });
 // ---- 4. installer ----------------------------------------------------------
 say('Installer');
 fs.mkdirSync(DIST, { recursive: true });
-const SETUP = path.join(DIST, `OBSConductor-Setup-${VERSION}.exe`);
+const SETUP = path.join(DIST, `Conductor-Setup-${VERSION}.exe`);
 fs.rmSync(SETUP, { force: true });
-r = run(makensis, ['-V2', `-DVERSION=${VERSION}`, `-DSRCDIR=${OUT}`, `-DOUTFILE=${SETUP}`, path.join(ROOT, 'installer', 'OBSConductor.nsi')]);
+r = run(makensis, ['-V2', `-DVERSION=${VERSION}`, `-DSRCDIR=${OUT}`, `-DOUTFILE=${SETUP}`, path.join(ROOT, 'installer', 'Conductor.nsi')]);
 if (r.status !== 0 || !fs.existsSync(SETUP)) fail('NSIS could not build the installer - see above');
 
 say('=== Done ===');

@@ -1,5 +1,5 @@
 /*
- * OBS Conductor.app/Contents/MacOS/OBSConductor - the app's main program.
+ * Conductor.app/Contents/MacOS/Conductor - the app's main program.
  *
  * macOS starts this (Finder, Login Items). It only starts Node.js, which
  * sits next to it (Contents/MacOS/node), with the app's code
@@ -9,7 +9,7 @@
  *
  * Arguments are passed on (--simulate, --stop, --add-dock), except the
  * "-psn_..." one older macOS adds when it starts an app.
- * OBSCONDUCTOR_PACKAGED=1 tells the app it is installed (paths.js).
+ * CONDUCTOR_PACKAGED=1 tells the app it is installed (paths.js).
  *
  * Built by build_mac.command:  clang -arch arm64 -arch x86_64 launcher.c
  */
@@ -39,7 +39,7 @@ static int exe_path(char *out, size_t size) {
 
 int main(int argc, char **argv) {
   char exe[PATH_MAX], dir[PATH_MAX], node[PATH_MAX + 64], script[PATH_MAX + 64];
-  if (exe_path(exe, sizeof exe) != 0) { perror("OBSConductor: own path"); return 1; }
+  if (exe_path(exe, sizeof exe) != 0) { perror("Conductor: own path"); return 1; }
   strncpy(dir, dirname(exe), sizeof dir - 1);
   dir[sizeof dir - 1] = 0;
   snprintf(node, sizeof node, "%s/node", dir);
@@ -53,8 +53,8 @@ int main(int argc, char **argv) {
   for (int i = 1; i < argc; i++) if (strncmp(argv[i], "-psn_", 5) != 0) args[k++] = argv[i];
   args[k] = NULL;
 
-  setenv("OBSCONDUCTOR_PACKAGED", "1", 1);
+  setenv("CONDUCTOR_PACKAGED", "1", 1);
   execv(node, args);
-  perror("OBSConductor: could not start Node.js");
+  perror("Conductor: could not start Node.js");
   return 1;
 }

@@ -1,10 +1,10 @@
 #!/bin/bash
 # ==========================================================================
-# OBS Conductor - builds the Windows installer ON A MAC. Double-click it.
+# Conductor - builds the Windows installer ON A MAC. Double-click it.
 #
-# Result: dist/OBSConductor-Setup-X.Y.Z.exe   (Windows 10 / 11, 64-bit)
+# Result: dist/Conductor-Setup-X.Y.Z.exe   (Windows 10 / 11, 64-bit)
 #
-# How: the Windows version of Node.js (renamed OBSConductor.exe: nothing is
+# How: the Windows version of Node.js (renamed Conductor.exe: nothing is
 # compiled) + the app's code, packed by NSIS, an installer maker that also
 # runs on macOS. NSIS comes from Homebrew (brew install makensis): the script
 # offers to install it when missing.
@@ -16,7 +16,7 @@ cd "$(dirname "$0")" || exit 1
 source scripts/build_common.sh
 trap 'echo; read -r -p "Press Enter to close..." _' EXIT
 
-say "=== OBS Conductor $APP_VERSION - Windows build ==="
+say "=== Conductor $APP_VERSION - Windows build ==="
 
 # ---- 1. NSIS ---------------------------------------------------------------
 if ! command -v makensis >/dev/null; then
@@ -35,26 +35,26 @@ WORK="$ROOT/build/win"; rm -rf "$WORK"; mkdir -p "$WORK"
 unzip -q "$ZIP" "node-v$NODE_VERSION-win-x64/node.exe" "node-v$NODE_VERSION-win-x64/LICENSE" -d "$WORK"
 
 # ---- 3. app folder: node.exe renamed + launchers + sources --------------------
-# OBSConductor.exe is Node.js itself, renamed: the name tells paths.js it runs
+# Conductor.exe is Node.js itself, renamed: the name tells paths.js it runs
 # installed (settings in %LOCALAPPDATA%), and Node.js's own signature stays.
 say "Putting the app together"
-OUT="$WORK/OBSConductor"
+OUT="$WORK/Conductor"
 mkdir -p "$OUT"
-cp "$WORK/node-v$NODE_VERSION-win-x64/node.exe" "$OUT/OBSConductor.exe"
+cp "$WORK/node-v$NODE_VERSION-win-x64/node.exe" "$OUT/Conductor.exe"
 cp "$WORK/node-v$NODE_VERSION-win-x64/LICENSE" "$OUT/NODE-LICENSE.txt"
-cp installer/OBSConductor.vbs installer/OBSConductor.cmd "$OUT/"
+cp installer/Conductor.vbs installer/Conductor.cmd "$OUT/"
 stage_app "$OUT/app"
 # Windows' own line endings for its scripts
-for f in "$OUT/OBSConductor.vbs" "$OUT/OBSConductor.cmd"; do
+for f in "$OUT/Conductor.vbs" "$OUT/Conductor.cmd"; do
   perl -pi -e 's/\r?\n/\r\n/' "$f"
 done
 
 # ---- 4. installer -------------------------------------------------------------
 say "Installer"
 mkdir -p "$DIST"
-SETUP="$DIST/OBSConductor-Setup-$APP_VERSION.exe"
+SETUP="$DIST/Conductor-Setup-$APP_VERSION.exe"
 rm -f "$SETUP"
-makensis -V2 -DVERSION="$APP_VERSION" -DSRCDIR="$OUT" -DOUTFILE="$SETUP" installer/OBSConductor.nsi \
+makensis -V2 -DVERSION="$APP_VERSION" -DSRCDIR="$OUT" -DOUTFILE="$SETUP" installer/Conductor.nsi \
   || fail "NSIS could not build the installer - see above"
 
 say "=== Done ==="

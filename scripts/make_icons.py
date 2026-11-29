@@ -1,4 +1,4 @@
-# OBS Conductor icons: python3 scripts/make_icons.py   (needs: pip install cairosvg pillow)
+# Conductor icons: python3 scripts/make_icons.py   (needs: pip install cairosvg pillow)
 # Writes app.ico / tray_*.ico (Windows), app.svg, app-512.png (Linux) and
 # app-mac-1024.png (macOS, turned into AppIcon.icns by build_mac.command).
 #

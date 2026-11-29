@@ -1,5 +1,5 @@
 #!/bin/bash
-# OBS Conductor - shared by build_mac.command, build_windows.command (both on
+# Conductor - shared by build_mac.command, build_windows.command (both on
 # a Mac) and build_linux.sh (on Linux). Not meant to be run on its own.
 #
 # What every build does the same way:

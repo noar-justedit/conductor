@@ -1,8 +1,8 @@
 #!/bin/bash
 # ==========================================================================
-# OBS Conductor - builds the macOS version. Double-click it (on a Mac).
+# Conductor - builds the macOS version. Double-click it (on a Mac).
 #
-# Result: dist/OBSConductor-X.Y.Z-mac.dmg
+# Result: dist/Conductor-X.Y.Z-mac.dmg
 #   for Macs with Apple Silicon (M1 and newer), macOS 11 or newer (no Intel
 #   version since 2.3.0, Noar's choice),
 #   signed with your Developer ID and notarized by Apple.
@@ -19,7 +19,7 @@ cd "$(dirname "$0")" || exit 1
 source scripts/build_common.sh
 trap 'echo; read -r -p "Press Enter to close..." _' EXIT
 
-say "=== OBS Conductor $APP_VERSION - macOS build ==="
+say "=== Conductor $APP_VERSION - macOS build ==="
 [ "$(uname -s)" = "Darwin" ] || fail "this script runs on a Mac"
 command -v clang >/dev/null && command -v codesign >/dev/null \
   || fail "Xcode's command line tools are missing: run  xcode-select --install  then this script again"
@@ -54,7 +54,7 @@ NODE_DIR="$WORK/node-v$NODE_VERSION-darwin-arm64"
 
 # ---- 3. the app bundle ------------------------------------------------------
 say "Putting the app together"
-APP="$WORK/OBS Conductor.app"
+APP="$WORK/Conductor.app"
 C="$APP/Contents"
 mkdir -p "$C/MacOS" "$C/Resources"
 cp "$NODE_DIR/bin/node" "$C/MacOS/node"
@@ -68,16 +68,16 @@ fi
 cp "$NODE_LIC" "$C/Resources/NODE-LICENSE.txt"
 stage_app "$C/Resources/app"
 # the launcher: a small program that starts Node.js with the app
-clang -O2 -arch arm64 -mmacosx-version-min=11.0 -o "$C/MacOS/OBSConductor" installer/mac/launcher.c \
+clang -O2 -arch arm64 -mmacosx-version-min=11.0 -o "$C/MacOS/Conductor" installer/mac/launcher.c \
   || fail "the launcher did not compile"
 # the menu bar icon (top right of the screen): a second small program, started
 # by the app. If it does not compile the app is built without it (no icon,
 # everything else works); the dock's Settings > Quit and --stop still quit.
 if clang -O2 -fobjc-arc -arch arm64 -mmacosx-version-min=11.0 -framework Cocoa \
-     -o "$C/MacOS/OBSConductorMenu" installer/mac/menubar.m 2>"$WORK/menubar.log"; then
+     -o "$C/MacOS/ConductorMenu" installer/mac/menubar.m 2>"$WORK/menubar.log"; then
   echo "Menu bar icon: built"
 else
-  rm -f "$C/MacOS/OBSConductorMenu"
+  rm -f "$C/MacOS/ConductorMenu"
   printf '\n\033[33m[WARNING] the menu bar icon did not compile - the app is built WITHOUT it (details: build/mac/menubar.log)\033[0m\n'
   head -20 "$WORK/menubar.log"
 fi
@@ -104,12 +104,12 @@ if [ -n "$SIGN_ID" ]; then
   # Node.js compiles JavaScript as it runs: it needs these rights under the
   # hardened runtime (installer/mac/node.entitlements)
   codesign --force --timestamp --options runtime --entitlements installer/mac/node.entitlements --sign "$SIGN_ID" "$C/MacOS/node"
-  # inside out: the menu bar program BEFORE OBSConductor (signing the main program
+  # inside out: the menu bar program BEFORE Conductor (signing the main program
   # signs the whole app, which refuses an unsigned program inside it)
-  if [ -f "$C/MacOS/OBSConductorMenu" ]; then
-    codesign --force --timestamp --options runtime --sign "$SIGN_ID" "$C/MacOS/OBSConductorMenu"
+  if [ -f "$C/MacOS/ConductorMenu" ]; then
+    codesign --force --timestamp --options runtime --sign "$SIGN_ID" "$C/MacOS/ConductorMenu"
   fi
-  codesign --force --timestamp --options runtime --sign "$SIGN_ID" "$C/MacOS/OBSConductor"
+  codesign --force --timestamp --options runtime --sign "$SIGN_ID" "$C/MacOS/Conductor"
   codesign --force --timestamp --options runtime --sign "$SIGN_ID" "$APP"
   codesign --verify --strict --deep "$APP" || fail "the signature does not check out"
   # the app itself is notarized and stapled first: it then opens without
@@ -122,12 +122,12 @@ fi
 # ---- 5. the .dmg -----------------------------------------------------------
 say "Disk image"
 mkdir -p "$DIST"
-DMG="$DIST/OBSConductor-$APP_VERSION-mac.dmg"
+DMG="$DIST/Conductor-$APP_VERSION-mac.dmg"
 rm -f "$DMG"
 STAGE="$WORK/dmg"; mkdir -p "$STAGE"
-ditto "$APP" "$STAGE/OBS Conductor.app"
+ditto "$APP" "$STAGE/Conductor.app"
 ln -s /Applications "$STAGE/Applications"
-hdiutil create -volname "OBS Conductor $APP_VERSION" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null || fail "hdiutil failed"
+hdiutil create -volname "Conductor $APP_VERSION" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null || fail "hdiutil failed"
 if [ -n "$SIGN_ID" ]; then
   codesign --force --timestamp --sign "$SIGN_ID" "$DMG"
   notarize "$DMG"

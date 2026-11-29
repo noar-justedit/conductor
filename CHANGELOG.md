@@ -1,6 +1,26 @@
 # Changelog
 
+Conductor was called "OBS Conductor" up to 2.3.0: older entries use that name.
+
 Format : [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions X.Y.Z.
+
+## [2.4.0] — 2026-11-28
+
+### Changed
+- **New name: Conductor** (was "OBS Conductor"). "OBS" is removed from the
+  name of this independent tool, as the OBS Project asks of third-party
+  tools. The app, the dock in OBS, the installers and the files are renamed:
+  `Conductor-Setup-X.Y.Z.exe`, `Conductor-X.Y.Z-mac.dmg` (Conductor.app),
+  `conductor_X.Y.Z_amd64.deb`, `Conductor-X.Y.Z-x86_64.AppImage`. GitHub:
+  github.com/noar-justedit/conductor.
+- Taking over from OBS Conductor: settings and playlists are copied from the
+  old folder at the first start (the old folder is left as it was); the dock
+  is added to OBS again under its new name the next time OBS is closed; the
+  Windows installer replaces the OBS Conductor install (program folder, Start
+  menu, uninstall entry, start with Windows, firewall rules), keeping its
+  options; the Linux package `conductor` replaces `obs-conductor`. macOS:
+  drag the old app to the Trash.
+- A slave still finds a master that answers under the former name.
 
 ## [2.3.0] — 2026-10-29
 

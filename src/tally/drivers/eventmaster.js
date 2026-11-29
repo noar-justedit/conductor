@@ -30,7 +30,7 @@ const PARAMS_OF = Object.freeze({ getFrameSettings: [], listSources: ['type'], l
 
 /**
  * The JSON-RPC body: one of the five read methods, integer params only, and
- * EXACTLY the text OBS Conductor writes for it (rebuilt and compared: no
+ * EXACTLY the text Conductor writes for it (rebuilt and compared: no
  * duplicate key, no extra field, nothing another JSON reader could see
  * differently).
  */

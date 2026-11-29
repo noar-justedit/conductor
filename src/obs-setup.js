@@ -1,6 +1,6 @@
 'use strict';
 /*
- * Hooks OBS Conductor into OBS Studio, with OBS closed. Done by the app
+ * Hooks Conductor into OBS Studio, with OBS closed. Done by the app
  * itself the first time it runs (main.js, hookObsOnce), and on demand:
  *
  *   <node> app/src/obs-setup.js install     add the dock, turn on OBS's
@@ -34,8 +34,8 @@ const path = require('path');
 const crypto = require('crypto');
 const { execFileSync, execFile } = require('child_process');
 
-const DOCK_TITLE = 'OBS Conductor';
-const OLD_DOCK_TITLES = ['OBS Playlist'];   // the app's former names
+const DOCK_TITLE = 'Conductor';
+const OLD_DOCK_TITLES = ['OBS Conductor', 'OBS Playlist'];   // the app's former names
 const isMine = d => d.title === DOCK_TITLE || OLD_DOCK_TITLES.includes(d.title);
 
 /** OBS's settings folder on this system (see header). */
@@ -58,7 +58,7 @@ const OBS_PROC = process.platform === 'win32'
 
 function isObsRunning() {
   // tests: say "OBS open / closed" without depending on the PC running them
-  if (process.env.OBSCONDUCTOR_OBS_RUNNING) return process.env.OBSCONDUCTOR_OBS_RUNNING === '1';
+  if (process.env.CONDUCTOR_OBS_RUNNING) return process.env.CONDUCTOR_OBS_RUNNING === '1';
   const [cmd, args, found] = OBS_PROC;
   try {
     return found(execFileSync(cmd, args, { encoding: 'utf8', windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] }));
@@ -70,7 +70,7 @@ function isObsRunning() {
 /** Same, without blocking (used by the running app every few seconds).
  *  null: can't tell. */
 function isObsRunningAsync() {
-  if (process.env.OBSCONDUCTOR_OBS_RUNNING) return Promise.resolve(process.env.OBSCONDUCTOR_OBS_RUNNING === '1');
+  if (process.env.CONDUCTOR_OBS_RUNNING) return Promise.resolve(process.env.CONDUCTOR_OBS_RUNNING === '1');
   const [cmd, args, found] = OBS_PROC;
   return new Promise(resolve => execFile(cmd, args, { encoding: 'utf8', windowsHide: true, timeout: 5000 }, (err, out) => {
     if (!err) return resolve(found(out));
@@ -258,7 +258,7 @@ function main(cmd) {
       const ws = enableWebsocket();
       store.setGeneralSettings({ obs: { host: 'localhost', port: ws.port, password: ws.password } });
       store.setObsHooked(true);
-      log(`OBS WebSocket server on (port ${ws.port}), password copied into OBS Conductor settings`);
+      log(`OBS WebSocket server on (port ${ws.port}), password copied into Conductor settings`);
       return 0;
     }
     if (cmd === 'uninstall') {

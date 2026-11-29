@@ -1,4 +1,4 @@
-# OBS Conductor settings. Everything here is set from the dock (MASTER /
+# Conductor settings. Everything here is set from the dock (MASTER /
 # SLAVE buttons, Settings tab): editing this file by hand is rarely needed.
 
 # === Role of this PC ===
@@ -15,7 +15,7 @@ obs:
   password: "YOUR_WEBSOCKET_PASSWORD"
 
 # === Companion app server (serves the OBS dock + its API) ===
-# The installer adds the dock to OBS (Docks > OBS Conductor).
+# The installer adds the dock to OBS (Docks > Conductor).
 dashboard:
   enabled: true
   port: 8090

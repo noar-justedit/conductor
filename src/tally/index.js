@@ -5,7 +5,7 @@
  *
  *   machine protocol  ->  driver (translation)  ->  this engine  ->  dock
  *
- * The engine (this file) is OBS Conductor's own: it knows nothing about any
+ * The engine (this file) is Conductor's own: it knows nothing about any
  * machine. Each machine has a driver in drivers/ that TRANSLATES its
  * protocol into one common picture, the same for all:
  *

@@ -39,7 +39,7 @@ const OWNER = [
 
 /**
  * @param {'save'|'open'} kind
- * @param {{title, filter, fileName, dir}} o  filter like "OBS Conductor|*.obsplaylist"
+ * @param {{title, filter, fileName, dir}} o  filter like "Conductor|*.obsplaylist"
  * @returns {Promise<string|null>} chosen path, null if cancelled
  */
 function fileDialog(kind, o = {}) {

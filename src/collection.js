@@ -222,7 +222,7 @@ async function loadIntoObs(client, name, data, log = { info() {} }) {
     let other = (list.sceneCollections || []).find(c => c !== name);
     if (!other) {
       // only this collection exists: make a spare one to step away to
-      other = 'OBS Conductor (spare)';
+      other = 'Conductor (spare)';
       await client.call('CreateSceneCollection', { sceneCollectionName: other });
     } else {
       await client.call('SetCurrentSceneCollection', { sceneCollectionName: other });

@@ -3,7 +3,7 @@
  * Versions master / slave, and updating a slave from its master.
  *
  * The installer keeps a copy of itself next to the app
- * (<app>\update\OBSConductor-Setup.exe). The master hands that copy to its
+ * (<app>\update\Conductor-Setup.exe). The master hands that copy to its
  * slaves:
  *   GET /api/update/info        {version, installer: {size, sha256} | null}
  *   GET /api/update/installer   the file (signed request, see auth.js)
@@ -45,9 +45,9 @@ function compare(a, b) {
 
 /** The installer copy kept on this PC (none when run from the sources). */
 function installerFile() {
-  if (process.env.OBSCONDUCTOR_UPDATE_FILE) return process.env.OBSCONDUCTOR_UPDATE_FILE;
-  if (process.platform !== 'win32' || path.basename(process.execPath).toLowerCase() !== 'obsconductor.exe') return null;
-  return path.join(path.dirname(process.execPath), 'update', 'OBSConductor-Setup.exe');
+  if (process.env.CONDUCTOR_UPDATE_FILE) return process.env.CONDUCTOR_UPDATE_FILE;
+  if (process.platform !== 'win32' || path.basename(process.execPath).toLowerCase() !== 'conductor.exe') return null;
+  return path.join(path.dirname(process.execPath), 'update', 'Conductor-Setup.exe');
 }
 
 /** Master side: what /api/update/info answers. Fingerprint kept in memory. */
@@ -154,8 +154,8 @@ class Updater {
     }
     // a folder of its own, made for this download: no other program can have
     // put a file there under that name (review 2.2.2)
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'obsconductor-update-'));
-    const file = path.join(dir, `OBSConductor-Setup-${r.version}.exe`);
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'conductor-update-'));
+    const file = path.join(dir, `Conductor-Setup-${r.version}.exe`);
     try {
       this.job = { phase: 'download', done: 0, total: r.installer.size, version: r.version };
       this.log.info(`Update: downloading v${r.version} from the master`);
@@ -224,7 +224,7 @@ async function download(m, pathname, file, onChunk, onReq) {
 /**
  * Windows: starts the installer. It asks Windows for the administrator's OK
  * by itself (the NSIS installer requires it), and starts the app again
- * afterwards as the user, not as admin (installer/OBSConductor.nsi).
+ * afterwards as the user, not as admin (installer/Conductor.nsi).
  */
 function launchInstaller(file) {
   return new Promise((resolve, reject) => {

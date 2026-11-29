@@ -65,9 +65,9 @@ function build(ctx, body = {}) {
   const steps = cleanSteps(body.steps);
   const count = r => steps.filter(s => s.result === r).length;
   const out = [];
-  out.push('# OBS Conductor: tally test report');
+  out.push('# Conductor: tally test report');
   out.push('');
-  out.push(`- App: OBS Conductor ${clean(ctx.version, 20)} on ${clean(ctx.platform, 20)} ${clean(ctx.arch, 20)}`.trimEnd());
+  out.push(`- App: Conductor ${clean(ctx.version, 20)} on ${clean(ctx.platform, 20)} ${clean(ctx.arch, 20)}`.trimEnd());
   out.push(`- Date: ${clean(ctx.date, 40)}`);
   out.push(`- Switcher chosen: ${clean(ctx.device && ctx.device.label, 80) || '(none)'} [${clean(ctx.device && ctx.device.id, 30)}]`);
   out.push(`- Port: ${ctx.port ? clean(ctx.port, 10) : 'the usual one'}${ctx.has_password ? ' · a password is set (not included)' : ''}`);
